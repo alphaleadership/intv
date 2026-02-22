@@ -1,0 +1,32 @@
+{
+  "backlog": [
+    {
+      "id": 1,
+      "title": "Titre de la vidéo 1",
+      "description": "Description de la vidéo à réaliser",
+      "status": "pending",
+      "priority": "high",
+      "createdAt": "2025-12-30T00:00:00Z",
+      "dueDate": null,
+      "scriptContent": null,
+      "language": "fr"
+    },
+    {
+      "id": 2,
+      "title": "Titre de la vidéo 2",
+      "description": "Description de la vidéo à réaliser",
+      "status": "pending",
+      "priority": "medium",
+      "createdAt": "2025-12-30T00:00:00Z",
+      "dueDate": null,
+      "scriptContent": null,
+      "language": "fr"
+    }
+  ],
+  "metadata": {
+    "totalItems": 2,
+    "completedItems": 0,
+    "pendingItems": 2,
+    "lastUpdated": "2025-12-30T00:00:00Z"
+  }
+}

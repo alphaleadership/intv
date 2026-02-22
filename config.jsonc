@@ -1,0 +1,9 @@
+// Language configuration for video generation
+{
+  "languages": [
+    { "code": "en", "name": "english" },
+    { "code": "fr", "name": "french" }
+    // { "code": "es", "name": "spanish" }, // Uncomment to enable Spanish translation
+    // { "code": "de", "name": "german" }  // Uncomment to enable German translation
+  ]
+}

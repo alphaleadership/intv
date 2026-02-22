@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Military Briefing Generator</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="military-theme.css">
+</head>
+<body data-hide-classification="true">
+  <!-- Military Command Interface Layout -->
+  <div class="military-command-interface">
+    
+    <!-- Header Zone - Command Title and Status -->
+    <header class="military-header-zone">
+      <div class="military-command-title">
+        <h1>Military Briefing Generator</h1>
+        <div class="military-system-status">
+          <span class="military-status-indicator military-status-operational">SYSTEM OPERATIONAL</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Command Layout -->
+    <div class="military-main-layout">
+      
+      <!-- Left Zone - Data Input and Controls -->
+      <section class="military-data-zone">
+        <div class="military-zone-header">
+          <h2>DATA INPUT</h2>
+          <div class="military-zone-indicator"></div>
+        </div>
+        
+        <div class="military-input-section">
+          <div class="military-field-group">
+            <label class="military-field-label">BRIEFING CONTENT</label>
+            <textarea id="text-input" placeholder="ENTER BRIEFING TEXT..." class="military-input military-text-area"></textarea>
+          </div>
+          
+          <div class="military-field-group">
+            <label class="military-field-label">AUTHOR DESIGNATION</label>
+            <input type="text" id="author-input" placeholder="AUTHOR (OPTIONAL)" class="military-input">
+          </div>
+        </div>
+      </section>
+
+      <!-- Center Zone - Map and Tactical Display -->
+      <section class="military-tactical-zone">
+        <div class="military-zone-header">
+          <h2>TACTICAL DISPLAY</h2>
+          <div class="military-zone-indicator"></div>
+        </div>
+        
+        <div class="military-map-container">
+          <!-- Map will be inserted here by existing script -->
+          <div id="mapid" class="military-map-display"></div>
+        </div>
+        
+        <div class="military-coordinate-controls">
+          <div class="military-field-group military-coord-group">
+            <label class="military-field-label">COORDINATES</label>
+            <div class="coords-container military-coords-input">
+              <input type="text" id="lat-input" placeholder="LATITUDE" class="military-input military-coord-input">
+              <input type="text" id="lon-input" placeholder="LONGITUDE" class="military-input military-coord-input">
+              <input type="text" id="zoom-input" placeholder="ZOOM LEVEL" class="military-input military-coord-input">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Zone - Command Controls and Status -->
+      <section class="military-control-zone">
+        <div class="military-zone-header">
+          <h2>COMMAND CONTROL</h2>
+          <div class="military-zone-indicator"></div>
+        </div>
+        
+        <div class="military-control-panel">
+          <div class="military-primary-controls">
+            <button id="generate-btn" class="military-button military-primary-action">
+              <span class="military-button-icon">⚡</span>
+              <span class="military-button-text">GENERATE</span>
+            </button>
+            
+            <button id="download-btn" class="military-button military-secondary-action">
+              <span class="military-button-icon">⬇</span>
+              <span class="military-button-text">DOWNLOAD</span>
+            </button>
+          </div>
+          
+          <div class="military-status-panel">
+            <div class="military-operation-status">
+              <div class="military-status-item">
+                <span class="military-status-label">SYSTEM:</span>
+                <span class="military-status-value" id="system-status">READY</span>
+              </div>
+              <div class="military-status-item">
+                <span class="military-status-label">MISSION:</span>
+                <span class="military-status-value" id="mission-status">STANDBY</span>
+              </div>
+              <div class="military-status-item">
+                <span class="military-status-label">AUDIO:</span>
+                <span class="military-status-value" id="audio-status">ENABLED</span>
+              </div>
+            </div>
+            
+            <div class="military-audio-controls-panel">
+              <label class="military-field-label">MASTER VOLUME</label>
+              <input type="range" id="volume-slider" min="0" max="100" value="50" class="military-slider">
+              <div class="military-audio-buttons">
+                <button id="mute-btn" class="military-button military-button-small">MUTE</button>
+                <button id="test-audio-btn" class="military-button military-button-small">TEST</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Footer Zone - System Information -->
+    <footer class="military-footer-zone">
+      <div class="military-system-info">
+        <span class="military-version">v2.1.0</span>
+        <span class="military-separator">|</span>
+        <span class="military-timestamp" id="footer-timestamp"></span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="military-components.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

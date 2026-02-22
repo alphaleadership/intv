@@ -1,0 +1,24 @@
+{
+  "name": "intv",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@google-cloud/text-to-speech": "^6.2.0",
+    "@google/generative-ai": "^0.24.1",
+    "archiver": "^7.0.1",
+    "express": "^5.1.0",
+    "gtts": "^0.2.1",
+    "puppeteer": "24.17.0",
+    "puppeteer-screen-recorder": "^3.0.6",
+    "showdown": "^2.1.0",
+    "translate": "^3.0.1"
+  }
+}

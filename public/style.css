@@ -1,0 +1,665 @@
+
+body {
+  background-color: var(--military-background, #000);
+  color: var(--military-text, #0f0);
+  font-family: var(--military-font-primary, 'Courier New', Courier, monospace);
+  display: flex;
+  height: 100vh;
+  margin: 0;
+  transition: all 0.3s ease;
+}
+
+/* Only add padding for classification banners on non-animation pages */
+body.military-theme:not(.animation-page) {
+  padding-top: 28px;
+  padding-bottom: 28px;
+  height: calc(100vh - 56px);
+}
+
+/* Ensure animation page has no padding and full height */
+body.animation-page {
+  padding: 0 !important;
+  height: 100vh !important;
+  display: block !important;
+  position: relative;
+}
+
+/* Military theme override for body */
+body.military-theme {
+  background-color: var(--military-background);
+  color: var(--military-text);
+  font-family: var(--military-font-primary);
+}
+
+#mapid {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: 100%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1s ease, visibility 1s;
+    z-index: 1;
+    background-color: #000;
+}
+
+/* Map takes full height on animation page */
+.military-theme #mapid {
+    height: 100%;
+}
+
+/* Military theme override for map */
+.military-theme #mapid {
+    border: var(--military-border-width, 2px) solid var(--military-border, #00ff41);
+    box-shadow: var(--military-shadow, 0 0 10px rgba(0, 255, 65, 0.3));
+}
+
+#output {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 100%;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1s ease, visibility 1s;
+  z-index: 1;
+  overflow-y: auto;
+  border: 1px solid var(--military-border, #0f0);
+  padding: 20px;
+  box-sizing: border-box;
+  background-color: var(--military-background, #000);
+  color: var(--military-text, #0f0);
+  text-align: left;
+  line-height: 1.6;
+  font-family: var(--military-font-mono, 'Courier New', Courier, monospace);
+}
+
+/* Output area takes full height on animation page */
+.military-theme #output {
+  height: 100%;
+}
+
+/* Military theme override for output */
+.military-theme #output {
+  border: var(--military-border-width, 2px) solid var(--military-border);
+  background: rgba(26, 77, 58, 0.1);
+  backdrop-filter: blur(5px);
+  box-shadow: var(--military-shadow);
+  text-align: left !important;
+  padding: 25px;
+  direction: ltr;
+  unicode-bidi: embed;
+}
+
+/* Military theme text formatting in output */
+.military-theme #output h1,
+.military-theme #output h2,
+.military-theme #output h3,
+.military-theme #output h4,
+.military-theme #output h5,
+.military-theme #output h6 {
+  color: var(--military-accent);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 15px;
+  margin-top: 20px;
+  text-shadow: 0 0 5px rgba(255, 107, 53, 0.5);
+}
+
+.military-theme #output p {
+  margin-bottom: 12px;
+  line-height: 1.7;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.military-theme #output ul,
+.military-theme #output ol {
+  margin-left: 20px;
+  margin-bottom: 15px;
+}
+
+.military-theme #output li {
+  margin-bottom: 8px;
+  line-height: 1.6;
+}
+
+.military-theme #output strong {
+  color: var(--military-success);
+  text-shadow: 0 0 3px rgba(0, 255, 136, 0.3);
+}
+
+.military-theme #output em {
+  color: var(--military-warning);
+  font-style: normal;
+  text-transform: uppercase;
+  font-size: 0.9em;
+  letter-spacing: 0.5px;
+}
+
+/* Ensure proper text flow and alignment */
+.military-theme #output * {
+  max-width: 100%;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.military-theme #output pre {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 10px;
+  border-left: 3px solid var(--military-accent);
+  margin: 10px 0;
+  font-family: var(--military-font-mono);
+}
+
+.military-theme #output code {
+  background: rgba(0, 255, 65, 0.1);
+  padding: 2px 6px;
+  border-radius: 2px;
+  font-family: var(--military-font-mono);
+  color: var(--military-success);
+}
+
+#author-display {
+    position: absolute;
+    bottom: 10px;
+    right: 15px;
+    font-size: 0.8em;
+    color: #0a0; /* A slightly darker green */
+    font-style: italic;
+    transition: all 0.3s ease;
+    z-index: 10;
+    text-align: right;
+}
+
+/* Military theme override for author display */
+.military-theme #author-display {
+    color: var(--military-text);
+    font-family: var(--military-font-secondary);
+    font-style: normal;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: rgba(26, 77, 58, 0.3);
+    padding: 5px 10px;
+    border: 1px solid var(--military-border);
+    clip-path: polygon(5px 0%, 100% 0%, calc(100% - 5px) 100%, 0% 100%);
+}
+
+/* Military theme styles for author input */
+.military-theme #author-input {
+    background-color: rgba(0, 0, 0, 0.8);
+    border: var(--military-border-width, 2px) solid var(--military-border);
+    color: var(--military-text);
+    font-family: var(--military-font-mono);
+    padding: 12px 16px;
+}
+
+.military-theme #author-input:focus {
+    box-shadow: var(--military-glow);
+    border-color: var(--military-success);
+    outline: none;
+}
+
+.military-theme #author-input::placeholder {
+    color: rgba(0, 255, 65, 0.6);
+    text-transform: uppercase;
+    font-size: 0.9em;
+}
+
+.container {
+  width: 80%;
+  margin: 20px auto;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+/* Military theme override for container */
+.military-theme .container {
+  background: rgba(26, 77, 58, 0.1);
+  border: var(--military-border-width, 2px) solid var(--military-border, #00ff41);
+  padding: 20px;
+  backdrop-filter: blur(5px);
+  position: relative;
+}
+
+.coords-container {
+    margin-bottom: 10px;
+}
+
+#text-input, .coords-container input {
+  width: 100%;
+  height: 150px;
+  background-color: var(--military-background, #000);
+  color: var(--military-text, #0f0);
+  border: 1px solid var(--military-border, #0f0);
+  margin-bottom: 10px;
+  box-sizing: border-box;
+  font-family: var(--military-font-mono, 'Courier New', Courier, monospace);
+  transition: all 0.3s ease;
+}
+
+/* Military theme override for inputs */
+.military-theme #text-input,
+.military-theme .coords-container input {
+  background-color: rgba(0, 0, 0, 0.8);
+  border: var(--military-border-width, 2px) solid var(--military-border);
+  color: var(--military-text);
+  font-family: var(--military-font-mono);
+  padding: 12px 16px;
+}
+
+.military-theme #text-input:focus,
+.military-theme .coords-container input:focus {
+  box-shadow: var(--military-glow, 0 0 20px rgba(0, 255, 65, 0.5));
+  border-color: var(--military-success, #00ff88);
+  outline: none;
+}
+
+.coords-container input {
+    height: 40px;
+    width: calc(33.333% - 10px);
+    display: inline-block;
+    margin-right: 10px;
+}
+
+/* Military theme override for coordinate inputs */
+.military-theme .coords-container input {
+    height: 50px;
+}
+
+#generate-btn, #download-btn {
+  background-color: var(--military-text, #0f0);
+  color: var(--military-background, #000);
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-family: var(--military-font-primary, 'Courier New', Courier, monospace);
+  transition: all 0.3s ease;
+}
+
+/* Military theme override for buttons */
+.military-theme #generate-btn,
+.military-theme #download-btn {
+  background: linear-gradient(145deg, var(--military-secondary), var(--military-primary));
+  border: var(--military-border-width, 2px) solid var(--military-border);
+  color: var(--military-text);
+  font-family: var(--military-font-primary);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 12px 24px;
+  clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.military-theme #generate-btn:hover,
+.military-theme #download-btn:hover {
+  background: linear-gradient(145deg, var(--military-hover, #3d6a4d), var(--military-secondary));
+  box-shadow: var(--military-glow);
+  transform: translateY(-2px);
+}
+
+.military-theme #generate-btn:active,
+.military-theme #download-btn:active {
+  transform: translateY(0);
+  box-shadow: var(--military-shadow);
+}
+
+
+#download-btn {
+    margin-left: 10px;
+}
+
+#intro-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #000;
+    color: #0f0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    font-family: 'Courier New', monospace;
+    white-space: pre;
+    overflow: hidden;
+    padding: 20px;
+    box-sizing: border-box;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 1s ease, visibility 1s;
+    pointer-events: all;
+}
+
+#intro-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#intro-text {
+    font-family: var(--military-font-mono, 'Courier New', Courier, monospace);
+    color: #00ffff; /* Cyan for a Jarvis/tech feel */
+    font-size: 1.2em;
+    text-align: left;
+    transition: all 0.3s ease;
+    line-height: 1.4;
+    white-space: pre-wrap;
+}
+
+/* Military theme override for intro text */
+.military-theme #intro-text {
+    font-family: var(--military-font-primary);
+    color: var(--military-text);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+    background: rgba(0, 0, 0, 0.8);
+    padding: 30px;
+    border: 2px solid var(--military-border);
+    border-radius: 0;
+    backdrop-filter: blur(5px);
+    box-shadow: 
+        0 0 20px rgba(0, 255, 65, 0.3),
+        inset 0 0 20px rgba(0, 255, 65, 0.1);
+    position: relative;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* Add scanning line effect to intro text */
+.military-theme #intro-text::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, 
+        transparent 0%, 
+        var(--military-accent) 50%, 
+        transparent 100%);
+    animation: militaryBootScan 3s infinite;
+    z-index: 1;
+}
+
+/* Add corner brackets to intro text */
+.military-theme #intro-text::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: 
+        linear-gradient(45deg, var(--military-border) 0%, transparent 10%),
+        linear-gradient(-45deg, var(--military-border) 0%, transparent 10%),
+        linear-gradient(135deg, var(--military-border) 0%, transparent 10%),
+        linear-gradient(-135deg, var(--military-border) 0%, transparent 10%);
+    background-size: 20px 20px;
+    background-position: top left, top right, bottom left, bottom right;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    z-index: -1;
+}
+
+@keyframes militaryBootScan {
+    0% {
+        left: -100%;
+        opacity: 0;
+    }
+    10% {
+        opacity: 1;
+    }
+    90% {
+        opacity: 1;
+    }
+    100% {
+        left: 100%;
+        opacity: 0;
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.6;
+    }
+}
+
+@keyframes blink {
+    0%, 50% {
+        opacity: 1;
+    }
+    51%, 100% {
+        opacity: 0;
+    }
+}
+
+/* Military Theme Integration Styles */
+
+/* Ensure smooth transitions between themes */
+* {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Military theme grid background for containers */
+.military-theme .container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+        linear-gradient(rgba(0, 255, 65, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 65, 0.1) 1px, transparent 1px);
+    background-size: 20px 20px;
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+/* Military theme scrollbar styling */
+.military-theme #output::-webkit-scrollbar {
+    width: 8px;
+}
+
+.military-theme #output::-webkit-scrollbar-track {
+    background: var(--military-background);
+    border: 1px solid var(--military-border);
+}
+
+.military-theme #output::-webkit-scrollbar-thumb {
+    background: var(--military-secondary);
+    border: 1px solid var(--military-border);
+}
+
+.military-theme #output::-webkit-scrollbar-thumb:hover {
+    background: var(--military-hover);
+}
+
+/* Military theme responsive adjustments */
+@media (max-width: 768px) {
+    .military-theme .container {
+        width: 95%;
+        margin: 10px auto;
+        padding: 15px;
+    }
+    
+    .military-theme #generate-btn,
+    .military-theme #download-btn {
+        padding: 10px 20px;
+        font-size: 0.9em;
+    }
+    
+    .military-theme .coords-container input {
+        width: calc(50% - 5px);
+        margin-bottom: 10px;
+    }
+    
+    .military-theme .coords-container input:nth-child(3) {
+        width: 100%;
+        margin-right: 0;
+    }
+}
+
+/* Military theme animation enhancements */
+.military-theme .container {
+    animation: militaryFadeIn 0.6s ease-out;
+}
+
+.military-theme #mapid {
+    animation: militarySlideIn 0.8s ease-out;
+}
+
+.military-theme #output {
+    animation: militarySlideIn 0.8s ease-out 0.2s both;
+}
+
+/* Military theme focus states */
+.military-theme input:focus,
+.military-theme textarea:focus,
+.military-theme button:focus {
+    outline: 2px solid var(--military-accent);
+    outline-offset: 2px;
+}
+
+/* Military theme selection styling */
+.military-theme ::selection {
+    background: var(--military-accent);
+    color: var(--military-background);
+}
+
+/* Military theme placeholder styling */
+.military-theme input::placeholder,
+.military-theme textarea::placeholder {
+    color: rgba(0, 255, 65, 0.6);
+    text-transform: uppercase;
+    font-size: 0.9em;
+}
+
+/* Military theme disabled state */
+.military-theme button:disabled {
+    background: var(--military-disabled, #1a2d1a);
+    color: rgba(0, 255, 65, 0.5);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Military theme loading state */
+.military-theme .loading {
+    position: relative;
+    overflow: hidden;
+}
+
+.military-theme .loading::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, 
+        transparent 0%, 
+        rgba(0, 255, 65, 0.3) 50%, 
+        transparent 100%);
+    animation: militaryScan 1.5s infinite;
+}t;
+} 0 !importanleft:g-indd  pa;
+  ortantft: 0 !imprgin-le ma   ant;
+t !importalign: leftext- h6 {
+    pute #outimation-pagody.ant h5,
+bpuge #outmation-pady.anibot h4,
+puage #outnimation-py.a
+bodutput h3,tion-page #omay.ani h2,
+bodutge #outpation-paimy.an1,
+bodut hage #outpnimation-pdy.aboutput div,
+ion-page #oanimatut p,
+body.outp #ageon-panimati
+
+body.
+}mportant;ion: ltr !iect
+    dirortant;impn: left !ligext-a * {
+    tut #outp-page.animation
+bodygned */ is left-alioutputn t i conten Ensure allt;
+}
+
+/*tan: ltr !impordirection   t;
+ t !importanlign: lef
+    text-az-index: 1;tant;
+     !impor100vh:     heightrtant;
+mpoth: 50% !i  widrtant;
+  % !impoeft: 50nt;
+    limportaght: 0 !  riortant;
+  imp  top: 0 !;
+   !important: absolute positionut {
+   page #outpanimation-
+
+body.: 1;
+}  z-indexrtant;
+   !impo 100vh   height:
+ ortant; !imp50%idth: 
+    wtant;!impor   left: 0 portant;
+  0 !im top:ortant;
+   lute !impion: absoit  pos#mapid {
+  -page tionbody.animastyles */
+ specific  page* Animation
+
+//* 
+Animation page specific styles */
+body.animation-page #mapid {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 50% !important;
+    height: 100vh !important;
+    z-index: 1;
+}
+
+body.animation-page #output {
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
+    left: 50% !important;
+    width: 50% !important;
+    height: 100vh !important;
+    z-index: 1;
+    text-align: left !important;
+    direction: ltr !important;
+}
+
+/* Ensure all content in output is left-aligned */
+body.animation-page #output * {
+    text-align: left !important;
+    direction: ltr !important;
+}
+
+body.animation-page #output p,
+body.animation-page #output div,
+body.animation-page #output h1,
+body.animation-page #output h2,
+body.animation-page #output h3,
+body.animation-page #output h4,
+body.animation-page #output h5,
+body.animation-page #output h6 {
+    text-align: left !important;
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+}/* A
+uthor display positioning for animation page */
+body.animation-page #author-display {
+    position: absolute !important;
+    bottom: 10px !important;
+    right: 15px !important;
+    z-index: 10 !important;
+    text-align: right !important;
+}
