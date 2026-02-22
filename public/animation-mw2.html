@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MISSION BRIEFING</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <link rel="stylesheet" href="briefing-animation.css">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/showdown/1.9.1/showdown.min.js"></script>
+</head>
+<body class="animation-page">
+
+    <!-- ===== PHASE 0: BLACK SCREEN + SCANLINES ===== -->
+    <div id="phase-black" class="phase active">
+        <div class="scanlines"></div>
+    </div>
+
+    <!-- ===== PHASE 1: CLASSIFICATION + MISSION NAME ===== -->
+    <div id="phase-intro" class="phase">
+        <div class="scanlines"></div>
+        <div class="intro-classification" id="intro-classification">
+            <span class="classification-text">CLASSIFIED // TOP SECRET // NOFORN</span>
+        </div>
+        <div class="intro-mission-block" id="intro-mission-block">
+            <div class="mission-label">MISSION BRIEFING</div>
+            <div class="mission-codename" id="mission-codename">OPERATION</div>
+            <div class="mission-subtitle" id="mission-subtitle">TACTICAL BRIEFING SEQUENCE</div>
+            <div class="mission-dtg" id="mission-dtg"></div>
+        </div>
+        <div class="intro-bottom-bar" id="intro-bottom-bar">
+            <div class="bottom-bar-left">
+                <span class="bar-label">CLEARANCE:</span> <span class="bar-value">TOP SECRET//SCI</span>
+            </div>
+            <div class="bottom-bar-center">
+                <span class="bar-label">STATUS:</span> <span class="bar-value bar-value-active">ACTIVE</span>
+            </div>
+            <div class="bottom-bar-right">
+                <span class="bar-label">PRIORITY:</span> <span class="bar-value bar-value-critical">FLASH</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== PHASE 2: MAP + TACTICAL OVERLAY ===== -->
+    <div id="phase-map" class="phase">
+        <div class="scanlines scanlines-subtle"></div>
+        <!-- Full screen map -->
+        <div id="mapid"></div>
+
+        <!-- Top HUD bar -->
+        <div class="map-hud-top" id="map-hud-top">
+            <div class="hud-top-left">
+                <span class="hud-label">OPERATION AREA</span>
+                <span class="hud-coords" id="hud-coords">---.------ / ---.------</span>
+            </div>
+            <div class="hud-top-center">
+                <span class="hud-time" id="hud-time"></span>
+            </div>
+            <div class="hud-top-right">
+                <span class="hud-label">ZOOM</span>
+                <span class="hud-zoom" id="hud-zoom">--</span>
+            </div>
+        </div>
+
+        <!-- Corner brackets -->
+        <div class="corner-bracket top-left"></div>
+        <div class="corner-bracket top-right"></div>
+        <div class="corner-bracket bottom-left"></div>
+        <div class="corner-bracket bottom-right"></div>
+
+        <!-- Crosshair center -->
+        <div class="crosshair" id="crosshair">
+            <div class="crosshair-h"></div>
+            <div class="crosshair-v"></div>
+            <div class="crosshair-dot"></div>
+        </div>
+
+        <!-- Map grid overlay -->
+        <div class="map-grid-overlay" id="map-grid-overlay"></div>
+
+        <!-- Bottom coordinates bar -->
+        <div class="map-hud-bottom" id="map-hud-bottom">
+            <div class="hud-bottom-left">
+                <span class="hud-label">MGRS</span>
+                <span class="hud-mgrs" id="hud-mgrs">-- --- ---- ----</span>
+            </div>
+            <div class="hud-bottom-right">
+                <span class="hud-label">ALT</span>
+                <span class="hud-alt">0m MSL</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== PHASE 3: BRIEFING TEXT PANEL ===== -->
+    <div id="phase-briefing" class="phase">
+        <div class="scanlines scanlines-subtle"></div>
+        <!-- Map stays behind (half screen) -->
+        <div id="mapid-bg" class="map-background"></div>
+
+        <!-- Briefing panel slides in from right -->
+        <div class="briefing-panel" id="briefing-panel">
+            <div class="briefing-panel-header">
+                <div class="briefing-panel-classification">TOP SECRET // SCI</div>
+                <div class="briefing-panel-title">MISSION BRIEFING</div>
+                <div class="briefing-panel-line"></div>
+            </div>
+            <div class="briefing-panel-content" id="briefing-content">
+                <!-- Text will be typed here -->
+            </div>
+            <div class="briefing-panel-footer" id="briefing-footer">
+                <div class="briefing-author" id="briefing-author"></div>
+                <div class="briefing-timestamp" id="briefing-timestamp"></div>
+            </div>
+        </div>
+
+        <!-- Map HUD remains visible -->
+        <div class="mini-hud-left" id="mini-hud-left">
+            <div class="mini-hud-item">
+                <span class="hud-label">LAT</span>
+                <span class="hud-value" id="mini-lat">---.------</span>
+            </div>
+            <div class="mini-hud-item">
+                <span class="hud-label">LON</span>
+                <span class="hud-value" id="mini-lon">---.------</span>
+            </div>
+            <div class="mini-hud-item">
+                <span class="hud-label">ZOOM</span>
+                <span class="hud-value" id="mini-zoom">--</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== PHASE 4: END CARD ===== -->
+    <div id="phase-end" class="phase">
+        <div class="scanlines"></div>
+        <div class="end-card">
+            <div class="end-classification">CLASSIFIED // TOP SECRET // NOFORN</div>
+            <div class="end-mission-complete">BRIEFING COMPLETE</div>
+            <div class="end-line"></div>
+            <div class="end-details" id="end-details"></div>
+            <div class="end-footer">
+                <span>MILITARY BRIEFING GENERATOR</span>
+                <span>v3.0.0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio -->
+    <audio id="audio" autoplay></audio>
+
+    <!-- Scripts -->
+    <script src="military-components.js"></script>
+    <script src="animation-mw2.js"></script>
+</body>
+</html>

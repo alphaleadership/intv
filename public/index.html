@@ -7,6 +7,9 @@
   <title>Military Briefing Generator</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="military-theme.css">
+  <link rel="stylesheet" href="military-enhancements.css">
+  <!-- Leaflet CSS for tactical map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
 </head>
 <body data-hide-classification="true">
   <!-- Military Command Interface Layout -->
@@ -21,6 +24,35 @@
         </div>
       </div>
     </header>
+
+    <!-- Feature Status Strip - Clickable toggles for each module -->
+    <div class="feature-status-strip" id="feature-status-strip">
+      <span class="feature-status-strip-label">MODULES:</span>
+      <span class="feature-status-item feature-off" id="fs-night-vision" data-feature="night-vision" title="Click to toggle Night Vision">
+        <span class="feature-status-dot"></span> NV
+      </span>
+      <span class="feature-status-item feature-off" id="fs-hud" data-feature="hud" title="Click to toggle HUD (animation page only)">
+        <span class="feature-status-dot"></span> HUD
+      </span>
+      <span class="feature-status-item feature-off" id="fs-grid" data-feature="grid" title="Click to toggle Tactical Grid">
+        <span class="feature-status-dot"></span> GRID
+      </span>
+      <span class="feature-status-item feature-off" id="fs-crt" data-feature="crt" title="Click to toggle CRT Effect">
+        <span class="feature-status-dot"></span> CRT
+      </span>
+      <span class="feature-status-item feature-on" id="fs-audio" data-feature="audio" title="Click to toggle Audio">
+        <span class="feature-status-dot"></span> AUDIO
+      </span>
+      <span class="feature-status-item feature-off" id="fs-fullscreen" data-feature="fullscreen" title="Click to toggle Fullscreen">
+        <span class="feature-status-dot"></span> FS
+      </span>
+      <span class="feature-status-item feature-off" id="fs-timeline" data-feature="timeline" title="Click to toggle Mission Timeline">
+        <span class="feature-status-dot"></span> TIMELINE
+      </span>
+      <span class="feature-status-item feature-off" id="fs-status" data-feature="status" title="Click to toggle Status Dashboard">
+        <span class="feature-status-dot"></span> STATUS
+      </span>
+    </div>
 
     <!-- Main Command Layout -->
     <div class="military-main-layout">
@@ -77,12 +109,24 @@
         </div>
         
         <div class="military-control-panel">
+          <!-- Animation Style Selector -->
+          <div class="military-field-group" style="margin-bottom: 12px;">
+            <label class="military-field-label">ANIMATION STYLE</label>
+            <select id="style-select" class="military-input military-select">
+              <option value="mw2">CALL OF DUTY MW2 - CINEMATIC</option>
+              <option value="classic">CLASSIC - TERMINAL BOOT</option>
+            </select>
+            <div class="military-style-preview" id="style-preview">
+              <span class="military-style-preview-text" id="style-preview-text">Cinematic mission briefing with phased animations, satellite map zoom, and tactical HUD overlays.</span>
+            </div>
+          </div>
+
           <div class="military-primary-controls">
             <button id="generate-btn" class="military-button military-primary-action">
               <span class="military-button-icon">⚡</span>
               <span class="military-button-text">GENERATE</span>
             </button>
-            
+
             <button id="download-btn" class="military-button military-secondary-action">
               <span class="military-button-icon">⬇</span>
               <span class="military-button-text">DOWNLOAD</span>
@@ -119,18 +163,536 @@
 
     </div>
 
-    <!-- Footer Zone - System Information -->
-    <footer class="military-footer-zone">
+    <!-- Footer Zone - Compact system bar -->
+    <footer class="military-footer-zone military-footer-compact">
       <div class="military-system-info">
-        <span class="military-version">v2.1.0</span>
+        <span class="military-version">v3.0.0</span>
         <span class="military-separator">|</span>
         <span class="military-timestamp" id="footer-timestamp"></span>
+        <span class="military-separator">|</span>
+        <span class="kbd-shortcut kbd-clickable kbd-compact" data-action="command-palette" title="Command Palette (Ctrl+K)">⌘ CMD</span>
+        <span class="kbd-shortcut kbd-clickable kbd-compact" data-action="help" title="Shortcuts Help (F1)">? HELP</span>
+        <span class="kbd-shortcut kbd-clickable kbd-compact" data-action="generate" title="Generate Video (Ctrl+G)">⚡ GEN</span>
+        <span class="kbd-shortcut kbd-clickable kbd-compact" data-action="fullscreen" data-feature="fullscreen" data-toggleable="true" title="Fullscreen (F11)">⛶ FS</span>
       </div>
     </footer>
 
   </div>
 
+  <!-- CRT Vignette Overlay -->
+  <div class="crt-vignette"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+
+  <!-- Initialize Leaflet Map for index page -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const mapEl = document.getElementById('mapid');
+      if (mapEl && typeof L !== 'undefined') {
+        // Make map visible on index page
+        mapEl.style.position = 'relative';
+        mapEl.style.width = '100%';
+        mapEl.style.height = '100%';
+        mapEl.style.opacity = '1';
+        mapEl.style.visibility = 'visible';
+        mapEl.style.minHeight = '300px';
+
+        // Initialize Leaflet map
+        window.map = L.map('mapid', {
+          zoomControl: false,
+          attributionControl: false
+        }).setView([48.8566, 2.3522], 12);
+
+        // Dark military tiles
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          maxZoom: 19
+        }).addTo(window.map);
+
+        // Add zoom control bottom-right
+        L.control.zoom({ position: 'bottomright' }).addTo(window.map);
+
+        // Sync map with coordinate inputs
+        const latInput = document.getElementById('lat-input');
+        const lonInput = document.getElementById('lon-input');
+        const zoomInput = document.getElementById('zoom-input');
+
+        window.map.on('moveend', () => {
+          const center = window.map.getCenter();
+          if (latInput) latInput.value = center.lat.toFixed(6);
+          if (lonInput) lonInput.value = center.lng.toFixed(6);
+          if (zoomInput) zoomInput.value = window.map.getZoom();
+        });
+
+        // Update map from inputs
+        const updateMapFromInputs = () => {
+          const lat = parseFloat(latInput?.value);
+          const lon = parseFloat(lonInput?.value);
+          const zoom = parseInt(zoomInput?.value) || 12;
+          if (!isNaN(lat) && !isNaN(lon)) {
+            window.map.setView([lat, lon], zoom);
+          }
+        };
+
+        if (latInput) latInput.addEventListener('change', updateMapFromInputs);
+        if (lonInput) lonInput.addEventListener('change', updateMapFromInputs);
+        if (zoomInput) zoomInput.addEventListener('change', updateMapFromInputs);
+
+        console.log('✅ Leaflet map initialized on index page');
+      }
+    });
+  </script>
+
+  <!-- Core military system -->
   <script src="military-components.js"></script>
   <script src="script.js"></script>
+
+  <!-- Enhanced features -->
+  <script src="tactical-overlays.js"></script>
+  <script src="military-enhanced-features.js"></script>
+
+  <!-- Feature State Manager & Clickable Shortcut Buttons -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+      // ============================================================
+      // FEATURE STATE MANAGER
+      // Tracks ON/OFF state of all toggleable features and syncs
+      // the footer buttons, the status strip, and notifications.
+      // ============================================================
+      class FeatureStateManager {
+        constructor() {
+          this.features = {
+            'night-vision': { label: 'NIGHT VISION', active: false, stripId: 'fs-night-vision' },
+            'hud':          { label: 'HUD',          active: false, stripId: 'fs-hud' },
+            'grid':         { label: 'GRID',         active: false, stripId: 'fs-grid' },
+            'crt':          { label: 'CRT EFFECT',   active: false, stripId: 'fs-crt' },
+            'audio':        { label: 'AUDIO',        active: true,  stripId: 'fs-audio' },
+            'fullscreen':   { label: 'FULLSCREEN',   active: false, stripId: 'fs-fullscreen' },
+            'timeline':     { label: 'TIMELINE',     active: false, stripId: 'fs-timeline' },
+            'status':       { label: 'STATUS',       active: false, stripId: 'fs-status' }
+          };
+          this.initStripSync();
+          this.initFooterSync();
+        }
+
+        // Set a feature ON or OFF, update all UI indicators
+        set(featureName, isActive) {
+          const feature = this.features[featureName];
+          if (!feature) return;
+
+          feature.active = isActive;
+          this.updateStripItem(featureName);
+          this.updateFooterButton(featureName);
+          this.showToggleNotification(featureName, isActive);
+        }
+
+        // Toggle a feature and return the new state
+        toggle(featureName) {
+          const feature = this.features[featureName];
+          if (!feature) return false;
+
+          feature.active = !feature.active;
+          this.updateStripItem(featureName);
+          this.updateFooterButton(featureName);
+          this.showToggleNotification(featureName, feature.active);
+          return feature.active;
+        }
+
+        isActive(featureName) {
+          return this.features[featureName]?.active || false;
+        }
+
+        // Update the status strip dot + class
+        updateStripItem(featureName) {
+          const feature = this.features[featureName];
+          if (!feature) return;
+
+          const stripEl = document.getElementById(feature.stripId);
+          if (stripEl) {
+            stripEl.classList.remove('feature-on', 'feature-off');
+            stripEl.classList.add(feature.active ? 'feature-on' : 'feature-off');
+          }
+        }
+
+        // Update the footer button active class + ON/OFF label
+        updateFooterButton(featureName) {
+          const btn = document.querySelector(`.kbd-clickable[data-feature="${featureName}"]`);
+          if (!btn) return;
+
+          const stateLabel = btn.querySelector('.kbd-state-label');
+          if (stateLabel) {
+            stateLabel.textContent = this.features[featureName].active ? 'ON' : 'OFF';
+            stateLabel.classList.remove('state-on', 'state-off');
+            stateLabel.classList.add(this.features[featureName].active ? 'state-on' : 'state-off');
+          }
+
+          btn.classList.toggle('kbd-active', this.features[featureName].active);
+
+          // Brief pulse animation
+          if (this.features[featureName].active) {
+            btn.classList.add('kbd-just-activated');
+            setTimeout(() => btn.classList.remove('kbd-just-activated'), 600);
+          }
+        }
+
+        // Show a notification when a feature is toggled
+        showToggleNotification(featureName, isActive) {
+          const feature = this.features[featureName];
+          if (!feature) return;
+
+          const sys = window.militarySystem;
+          const enhanced = window.militaryEnhanced;
+
+          const msg = `${feature.label}: ${isActive ? 'ACTIVATED' : 'DEACTIVATED'}`;
+          const type = isActive ? 'success' : 'info';
+
+          if (enhanced && enhanced.notificationSystem) {
+            enhanced.notificationSystem.showNotification(msg, type, { duration: 2500 });
+          } else if (sys && sys.showNotification) {
+            sys.showNotification(msg, type);
+          }
+        }
+
+        // Initialize strip items to match current state
+        initStripSync() {
+          Object.keys(this.features).forEach(name => this.updateStripItem(name));
+        }
+
+        // Initialize footer buttons to match current state
+        initFooterSync() {
+          Object.keys(this.features).forEach(name => this.updateFooterButton(name));
+        }
+      }
+
+      // Create global instance
+      window.featureState = new FeatureStateManager();
+
+      // ============================================================
+      // CLICKABLE SHORTCUT HANDLERS
+      // ============================================================
+      document.querySelectorAll('.kbd-clickable').forEach(el => {
+        el.addEventListener('click', () => {
+          const action = el.dataset.action;
+          const enhanced = window.militaryEnhanced;
+          const sys = window.militarySystem;
+          const fs = window.featureState;
+
+          switch (action) {
+            case 'command-palette':
+              if (enhanced && enhanced.commandPalette) {
+                if (enhanced.commandPalette.visible) {
+                  enhanced.commandPalette.close();
+                } else {
+                  enhanced.commandPalette.open();
+                }
+              }
+              break;
+
+            case 'help':
+              if (enhanced && enhanced.commandPalette) {
+                enhanced.commandPalette.showShortcutsModal();
+              }
+              break;
+
+            case 'night-vision': {
+              const isNowActive = fs.toggle('night-vision');
+              document.body.classList.toggle('night-vision-mode', isNowActive);
+              break;
+            }
+
+            case 'crt-mode': {
+              const isNowActive = fs.toggle('crt');
+              document.body.classList.toggle('crt-mode', isNowActive);
+              break;
+            }
+
+            case 'toggle-timeline': {
+              const isNowActive = fs.toggle('timeline');
+              const timelinePanel = document.getElementById('mission-timeline-panel');
+              if (timelinePanel) {
+                timelinePanel.style.display = isNowActive ? 'block' : 'none';
+              }
+              // Re-render timeline when shown
+              const timeline = window.militaryEnhanced?.missionTimeline;
+              if (timeline && isNowActive) {
+                timeline.render();
+              }
+              break;
+            }
+
+            case 'toggle-status': {
+              const isNowActive = fs.toggle('status');
+              const statusPanels = document.querySelectorAll('.military-status-panel-floating');
+              statusPanels.forEach(p => {
+                p.style.display = isNowActive ? 'block' : 'none';
+              });
+              // Start or stop the dashboard updates
+              const dashboard = window.militaryEnhanced?.statusDashboard;
+              if (dashboard) {
+                if (isNowActive) {
+                  dashboard.render();
+                  dashboard.startUpdates();
+                } else {
+                  if (dashboard.updateInterval) {
+                    clearInterval(dashboard.updateInterval);
+                    dashboard.updateInterval = null;
+                  }
+                }
+              }
+              break;
+            }
+
+            case 'generate': {
+              const genBtn = document.getElementById('generate-btn');
+              if (genBtn) genBtn.click();
+              break;
+            }
+
+            case 'fullscreen': {
+              if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().then(() => {
+                  fs.set('fullscreen', true);
+                }).catch(() => {});
+              } else {
+                document.exitFullscreen().then(() => {
+                  fs.set('fullscreen', false);
+                }).catch(() => {});
+              }
+              break;
+            }
+          }
+
+          // Audio click feedback
+          if (sys && sys.audio) sys.audio.play('click');
+        });
+      });
+
+      // Listen for fullscreen changes from F11 key or browser
+      document.addEventListener('fullscreenchange', () => {
+        const isFS = !!document.fullscreenElement;
+        window.featureState.set('fullscreen', isFS);
+      });
+
+      // ============================================================
+      // CLICKABLE STRIP ITEMS (ACTIVE MODULES BAR)
+      // Each .feature-status-item with data-feature is clickable
+      // and triggers the same toggle logic as the footer buttons.
+      // ============================================================
+      document.querySelectorAll('.feature-status-item[data-feature]').forEach(item => {
+        item.addEventListener('click', () => {
+          const featureName = item.dataset.feature;
+          const fs = window.featureState;
+          const enhanced = window.militaryEnhanced;
+          if (!fs) return;
+
+          switch (featureName) {
+            case 'night-vision': {
+              const isNowActive = fs.toggle('night-vision');
+              document.body.classList.toggle('night-vision-mode', isNowActive);
+              break;
+            }
+
+            case 'crt': {
+              const isNowActive = fs.toggle('crt');
+              document.body.classList.toggle('crt-mode', isNowActive);
+              break;
+            }
+
+            case 'timeline': {
+              const isNowActive = fs.toggle('timeline');
+              const timelinePanel = document.getElementById('mission-timeline-panel');
+              if (timelinePanel) {
+                timelinePanel.style.display = isNowActive ? 'block' : 'none';
+              }
+              const timeline = enhanced?.missionTimeline;
+              if (timeline && isNowActive) timeline.render();
+              break;
+            }
+
+            case 'status': {
+              const isNowActive = fs.toggle('status');
+              const statusPanels = document.querySelectorAll('.military-status-panel-floating');
+              statusPanels.forEach(p => {
+                p.style.display = isNowActive ? 'block' : 'none';
+              });
+              const dashboard = enhanced?.statusDashboard;
+              if (dashboard) {
+                if (isNowActive) {
+                  dashboard.render();
+                  dashboard.startUpdates();
+                } else {
+                  if (dashboard.updateInterval) {
+                    clearInterval(dashboard.updateInterval);
+                    dashboard.updateInterval = null;
+                  }
+                }
+              }
+              break;
+            }
+
+            case 'audio': {
+              fs.toggle('audio');
+              if (window.MilitaryAudio) window.MilitaryAudio.toggle();
+              break;
+            }
+
+            case 'hud': {
+              const isNowActive = fs.toggle('hud');
+              if (window.militarySystem && window.militarySystem.hud) {
+                window.militarySystem.hud.toggle();
+              }
+              break;
+            }
+
+            case 'grid': {
+              const isNowActive = fs.toggle('grid');
+              if (window.militarySystem && window.militarySystem.scan) {
+                window.militarySystem.scan.toggle();
+              }
+              break;
+            }
+
+            case 'fullscreen': {
+              if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().then(() => {
+                  fs.set('fullscreen', true);
+                }).catch(() => {});
+              } else {
+                document.exitFullscreen().then(() => {
+                  fs.set('fullscreen', false);
+                }).catch(() => {});
+              }
+              break;
+            }
+          }
+
+          // Audio click feedback
+          const sys = window.militarySystem;
+          if (sys && sys.audio) sys.audio.play('click');
+        });
+      });
+
+      // ============================================================
+      // PATCH: Override night vision toggle in enhanced features
+      // so the state manager stays in sync with keyboard shortcuts
+      // ============================================================
+      const patchEnhancedFeatures = () => {
+        const enhanced = window.militaryEnhanced;
+        if (!enhanced || !enhanced.commandPalette) return;
+
+        // Patch the command palette's night vision command
+        const originalNV = enhanced.commandPalette.executeNightVision.bind(enhanced.commandPalette);
+        enhanced.commandPalette.executeNightVision = () => {
+          document.body.classList.toggle('night-vision-mode');
+          const isActive = document.body.classList.contains('night-vision-mode');
+          window.featureState.set('night-vision', isActive);
+        };
+
+        // Patch toggle HUD
+        const originalHUD = enhanced.commandPalette.executeToggleHUD.bind(enhanced.commandPalette);
+        enhanced.commandPalette.executeToggleHUD = () => {
+          if (window.militarySystem && window.militarySystem.hud) {
+            window.militarySystem.hud.toggle();
+            window.featureState.toggle('hud');
+          }
+        };
+
+        // Patch toggle grid
+        const originalGrid = enhanced.commandPalette.executeToggleGrid.bind(enhanced.commandPalette);
+        enhanced.commandPalette.executeToggleGrid = () => {
+          if (window.militarySystem && window.militarySystem.scan) {
+            window.militarySystem.scan.toggle();
+            window.featureState.toggle('grid');
+          }
+        };
+
+        // Patch toggle audio
+        const originalAudio = enhanced.commandPalette.executeToggleAudio.bind(enhanced.commandPalette);
+        enhanced.commandPalette.executeToggleAudio = () => {
+          if (window.MilitaryAudio) {
+            window.MilitaryAudio.toggle();
+          }
+          window.featureState.toggle('audio');
+        };
+      };
+
+      // Patch keyboard shortcuts to sync with feature state
+      const patchKeyboardShortcuts = () => {
+        const originalHandler = document.onkeydown;
+
+        document.addEventListener('keydown', (e) => {
+          // Ctrl+N: night vision - sync state
+          if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+            setTimeout(() => {
+              const isActive = document.body.classList.contains('night-vision-mode');
+              window.featureState.set('night-vision', isActive);
+            }, 50);
+          }
+
+          // Ctrl+Shift+C: CRT mode
+          if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'C') {
+            e.preventDefault();
+            const isNowActive = window.featureState.toggle('crt');
+            document.body.classList.toggle('crt-mode', isNowActive);
+          }
+
+          // Ctrl+T: Toggle timeline
+          if ((e.ctrlKey || e.metaKey) && e.key === 't') {
+            e.preventDefault();
+            const isNowActive = window.featureState.toggle('timeline');
+            const timelinePanel = document.getElementById('mission-timeline-panel');
+            if (timelinePanel) {
+              timelinePanel.style.display = isNowActive ? 'block' : 'none';
+            }
+          }
+
+          // Ctrl+Shift+S: Toggle status dashboard
+          if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'S') {
+            e.preventDefault();
+            const isNowActive = window.featureState.toggle('status');
+            const statusPanels = document.querySelectorAll('.military-status-panel');
+            statusPanels.forEach(p => {
+              p.style.display = isNowActive ? 'block' : 'none';
+            });
+          }
+        }, true);
+      };
+
+      // ============================================================
+      // STYLE SELECTOR - Preview description
+      // ============================================================
+      const styleSelect = document.getElementById('style-select');
+      const stylePreviewText = document.getElementById('style-preview-text');
+      const styleDescriptions = {
+        'mw2': 'Cinematic mission briefing with phased animations, satellite map zoom, and tactical HUD overlays.',
+        'classic': 'Terminal-style boot sequence with typewriter effect, progress bar, and military system diagnostics.'
+      };
+
+      if (styleSelect && stylePreviewText) {
+        styleSelect.addEventListener('change', () => {
+          stylePreviewText.textContent = styleDescriptions[styleSelect.value] || '';
+          // Brief highlight animation
+          stylePreviewText.style.color = 'var(--military-accent, #4fc3f7)';
+          setTimeout(() => { stylePreviewText.style.color = ''; }, 600);
+        });
+      }
+
+      // Apply patches after a short delay to ensure everything is loaded
+      setTimeout(() => {
+        patchEnhancedFeatures();
+        patchKeyboardShortcuts();
+
+        // Timeline and Status panels start HIDDEN to avoid overlapping main content.
+        // User can toggle them on via footer buttons or keyboard shortcuts.
+        // Ensure panels created by JS classes are hidden on load.
+        const timelinePanel = document.getElementById('mission-timeline-panel');
+        if (timelinePanel) timelinePanel.style.display = 'none';
+        const statusFloating = document.querySelector('.military-status-panel-floating');
+        if (statusFloating) statusFloating.style.display = 'none';
+      }, 500);
+
+    });
+  </script>
 </body>
 </html>

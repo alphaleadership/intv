@@ -1,0 +1,1757 @@
+/* ========================================
+   MILITARY C2 COMMAND CENTER ENHANCEMENTS
+   ======================================== */
+
+:root {
+  --military-primary: #1a4d3a;
+  --military-text: #00ff41;
+  --military-background: #0a0f0a;
+  --military-accent: #ff6b35;
+  --military-border: #00ff41;
+  --military-warning: #ffaa00;
+  --military-error: #ff4444;
+  --military-success: #00ff88;
+  --military-font-primary: 'Orbitron', 'Courier New', monospace;
+  --military-font-secondary: 'Rajdhani', sans-serif;
+
+  /* Enhancement variables */
+  --scanline-intensity: 0.15;
+  --glow-intensity: 0.8;
+  --aberration-offset: 2px;
+}
+
+/* ========================================
+   1. ENHANCED CRT MONITOR EFFECT
+   ======================================== */
+
+/* Scanlines animation */
+@keyframes scanlines {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 0 4px;
+  }
+}
+
+/* Chromatic aberration effect */
+@keyframes rgbShift {
+  0% {
+    text-shadow: -2px 0 #ff0000, 2px 0 #00ffff;
+  }
+  50% {
+    text-shadow: 0 0 #ff0000, 0 0 #00ffff;
+  }
+  100% {
+    text-shadow: 2px 0 #ff0000, -2px 0 #00ffff;
+  }
+}
+
+/* Phosphor persistence afterglow */
+@keyframes phosphorGlow {
+  0% {
+    filter: brightness(1.2);
+  }
+  50% {
+    filter: brightness(1.4);
+  }
+  100% {
+    filter: brightness(1.2);
+  }
+}
+
+/* Micro-glitch effect */
+@keyframes microGlitch {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-2px, 1px);
+  }
+  40% {
+    transform: translate(2px, -1px);
+  }
+  60% {
+    transform: translate(-1px, 2px);
+  }
+  80% {
+    transform: translate(1px, -2px);
+  }
+}
+
+/* Data flicker effect */
+@keyframes dataFlicker {
+  0%, 100% {
+    opacity: 1;
+  }
+  10% {
+    opacity: 0.95;
+  }
+  25% {
+    opacity: 0.98;
+  }
+  40% {
+    opacity: 0.92;
+  }
+  55% {
+    opacity: 0.99;
+  }
+  70% {
+    opacity: 0.94;
+  }
+  85% {
+    opacity: 0.97;
+  }
+}
+
+/* CRT screen base styles */
+body.crt-mode, .crt-screen {
+  position: relative;
+  background-color: var(--military-background);
+  overflow-x: hidden;
+}
+
+/* Scanline overlay */
+body.crt-mode::before, .crt-screen::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, var(--scanline-intensity)),
+    rgba(0, 0, 0, var(--scanline-intensity)) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  background-size: 100% 4px;
+  pointer-events: none;
+  animation: scanlines 8s linear infinite;
+  z-index: 9998;
+}
+
+/* Vignette effect */
+body.crt-mode::after, .crt-screen::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 0%,
+    transparent 60%,
+    rgba(0, 0, 0, 0.6) 100%
+  );
+  pointer-events: none;
+  z-index: 9997;
+}
+
+/* Screen curvature illusion */
+body.crt-mode {
+  perspective: 1000px;
+}
+
+.crt-screen {
+  transform: perspective(1500px) rotateX(0.5deg);
+  border-radius: 2px;
+}
+
+/* Glow enhancement for green text */
+.military-text,
+body.crt-mode .military-text,
+.terminal-text {
+  color: var(--military-text);
+  text-shadow:
+    0 0 4px var(--military-text),
+    0 0 8px var(--military-text),
+    0 0 16px var(--military-text),
+    0 0 24px rgba(0, 255, 65, 0.6),
+    0 0 32px rgba(0, 255, 65, 0.3);
+  animation: phosphorGlow 3s ease-in-out infinite;
+}
+
+/* Chromatic aberration on hover */
+.chromatic-aberration:hover {
+  animation: rgbShift 0.3s ease-out;
+}
+
+/* Phosphor glow class */
+.phosphor-glow {
+  filter: brightness(1.1);
+  text-shadow:
+    0 0 6px var(--military-text),
+    0 0 12px var(--military-text),
+    0 0 18px var(--military-text),
+    0 0 24px rgba(0, 255, 65, 0.5);
+}
+
+/* ========================================
+   2. NIGHT VISION MODE TOGGLE
+   ======================================== */
+
+body.night-vision-mode {
+  --military-text: #00ff00;
+  --military-primary: #001a00;
+  --military-background: #000000;
+  --military-border: #00ff00;
+  --scanline-intensity: 0.25;
+  --glow-intensity: 1.2;
+}
+
+body.night-vision-mode::before {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(0, 255, 0, 0.08),
+    rgba(0, 255, 0, 0.08) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  animation: scanlines 6s linear infinite;
+}
+
+body.night-vision-mode::after {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 255, 0, 0.1) 0%,
+    transparent 50%,
+    rgba(0, 0, 0, 0.8) 100%
+  );
+}
+
+body.night-vision-mode .military-text,
+body.night-vision-mode .terminal-text,
+body.night-vision-mode .phosphor-glow {
+  color: #00ff00;
+  text-shadow:
+    0 0 6px #00ff00,
+    0 0 12px #00ff00,
+    0 0 18px #00ff00,
+    0 0 32px rgba(0, 255, 0, 0.8),
+    0 0 48px rgba(0, 255, 0, 0.5);
+}
+
+body.night-vision-mode * {
+  color: #00ff00;
+}
+
+body.night-vision-mode [class*="card"],
+body.night-vision-mode [class*="panel"],
+body.night-vision-mode [class*="container"] {
+  border-color: #00ff00;
+  box-shadow: 0 0 16px rgba(0, 255, 0, 0.4), inset 0 0 16px rgba(0, 255, 0, 0.1);
+}
+
+/* ========================================
+   3. ENHANCED NOTIFICATION SYSTEM STYLES
+   ======================================== */
+
+/* Notification toast container */
+.military-notification-stack {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 400px;
+}
+
+/* Individual notification toast */
+.military-notification-toast {
+  position: relative;
+  background: var(--military-primary);
+  border: 2px solid var(--military-border);
+  border-radius: 0;
+  padding: 16px 20px;
+  color: var(--military-text);
+  font-family: var(--military-font-primary);
+  font-size: 14px;
+  box-shadow: 0 0 20px rgba(0, 255, 65, 0.4), inset 0 0 10px rgba(0, 255, 65, 0.1);
+  animation: slideInRight 0.4s ease-out;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 100%;
+  word-wrap: break-word;
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOutRight {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+}
+
+.military-notification-toast.dismissing {
+  animation: slideOutRight 0.4s ease-in forwards;
+}
+
+/* Priority levels */
+.military-notification-toast.info {
+  border-color: var(--military-text);
+  background: rgba(0, 255, 65, 0.05);
+}
+
+.military-notification-toast.warning {
+  border-color: var(--military-warning);
+  background: rgba(255, 170, 0, 0.08);
+  color: var(--military-warning);
+}
+
+.military-notification-toast.success {
+  border-color: var(--military-success);
+  background: rgba(0, 255, 136, 0.08);
+  color: var(--military-success);
+}
+
+/* Critical notification with pulsing border */
+.military-notification-critical {
+  border-color: var(--military-error);
+  background: rgba(255, 68, 68, 0.1);
+  color: var(--military-error);
+  animation: slideInRight 0.4s ease-out, criticalPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes criticalPulse {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(255, 68, 68, 0.4), inset 0 0 10px rgba(255, 68, 68, 0.1);
+    border-color: var(--military-error);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(255, 68, 68, 0.7), inset 0 0 15px rgba(255, 68, 68, 0.2);
+    border-color: #ff7777;
+  }
+}
+
+/* Notification content */
+.military-notification-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.military-notification-title {
+  font-weight: bold;
+  font-size: 15px;
+  font-family: var(--military-font-primary);
+}
+
+.military-notification-message {
+  font-size: 13px;
+  opacity: 0.9;
+  font-family: var(--military-font-secondary);
+}
+
+/* Action buttons in notifications */
+.military-notification-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.military-notification-action {
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid currentColor;
+  color: currentColor;
+  cursor: pointer;
+  font-family: var(--military-font-primary);
+  font-size: 12px;
+  border-radius: 0;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.military-notification-action:hover {
+  background: currentColor;
+  color: var(--military-background);
+  box-shadow: 0 0 12px currentColor;
+}
+
+/* Close button */
+.military-notification-close {
+  background: none;
+  border: none;
+  color: currentColor;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.military-notification-close:hover {
+  transform: scale(1.2);
+  text-shadow: 0 0 8px currentColor;
+}
+
+/* ========================================
+   4. COMMAND PALETTE STYLES
+   ======================================== */
+
+/* Overlay backdrop */
+.command-palette-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  z-index: 10001;
+  animation: fadeIn 0.2s ease-out;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 80px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Command palette container */
+.command-palette {
+  background: var(--military-primary);
+  border: 2px solid var(--military-border);
+  border-radius: 0;
+  width: 90%;
+  max-width: 600px;
+  box-shadow: 0 0 40px rgba(0, 255, 65, 0.5), inset 0 0 20px rgba(0, 255, 65, 0.1);
+  overflow: hidden;
+  animation: slideDown 0.3s ease-out;
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-100px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Search input */
+.command-palette-search {
+  padding: 16px 20px;
+  border-bottom: 2px solid var(--military-border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.command-palette-search input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--military-text);
+  font-family: var(--military-font-primary);
+  font-size: 16px;
+  outline: none;
+  text-shadow: 0 0 8px var(--military-text);
+}
+
+.command-palette-search input::placeholder {
+  color: rgba(0, 255, 65, 0.4);
+}
+
+.command-palette-search input:focus {
+  text-shadow: 0 0 12px var(--military-text);
+}
+
+.command-palette-search-icon {
+  color: var(--military-text);
+  font-size: 18px;
+}
+
+/* Results container */
+.command-palette-results {
+  flex: 1;
+  overflow-y: auto;
+  max-height: calc(70vh - 70px);
+  scrollbar-width: thin;
+  scrollbar-color: var(--military-border) transparent;
+}
+
+.command-palette-results::-webkit-scrollbar {
+  width: 8px;
+}
+
+.command-palette-results::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.command-palette-results::-webkit-scrollbar-thumb {
+  background: var(--military-border);
+  border-radius: 0;
+}
+
+/* Category headers */
+.command-palette-category {
+  padding: 12px 20px 8px;
+  color: var(--military-accent);
+  font-family: var(--military-font-primary);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.2);
+  font-weight: bold;
+}
+
+/* Individual command item */
+.command-palette-item {
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.1);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.command-palette-item:hover,
+.command-palette-item.selected {
+  background: rgba(0, 255, 65, 0.1);
+  border-left: 3px solid var(--military-accent);
+  padding-left: 17px;
+}
+
+.command-palette-item-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.command-palette-item-title {
+  color: var(--military-text);
+  font-family: var(--military-font-primary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.command-palette-item-description {
+  color: rgba(0, 255, 65, 0.6);
+  font-family: var(--military-font-secondary);
+  font-size: 12px;
+}
+
+/* Keyboard shortcut display */
+.command-palette-shortcut {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.command-palette-key {
+  padding: 2px 8px;
+  background: rgba(0, 255, 65, 0.2);
+  border: 1px solid var(--military-border);
+  border-radius: 2px;
+  color: var(--military-text);
+  font-family: var(--military-font-primary);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  min-width: 24px;
+  text-align: center;
+}
+
+/* ========================================
+   5. MISSION TIMELINE STYLES
+   ======================================== */
+
+/* Timeline container */
+.mission-timeline {
+  position: fixed;
+  right: 20px;
+  top: 100px;
+  width: 280px;
+  max-height: calc(100vh - 140px);
+  background: var(--military-primary);
+  border: 2px solid var(--military-border);
+  border-radius: 0;
+  overflow-y: auto;
+  z-index: 100;
+  box-shadow: 0 0 20px rgba(0, 255, 65, 0.3), inset 0 0 10px rgba(0, 255, 65, 0.05);
+  scrollbar-width: thin;
+  scrollbar-color: var(--military-border) transparent;
+}
+
+.mission-timeline::-webkit-scrollbar {
+  width: 6px;
+}
+
+.mission-timeline::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.mission-timeline::-webkit-scrollbar-thumb {
+  background: var(--military-border);
+}
+
+/* Timeline header */
+.mission-timeline-header {
+  padding: 12px 16px;
+  border-bottom: 2px solid var(--military-border);
+  font-family: var(--military-font-primary);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--military-text);
+}
+
+/* Individual timeline event */
+.timeline-event {
+  position: relative;
+  padding: 12px 16px;
+  border-left: 3px solid var(--military-border);
+  margin-left: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.1);
+}
+
+.timeline-event:hover {
+  background: rgba(0, 255, 65, 0.08);
+  border-left-color: var(--military-accent);
+  padding-left: 20px;
+}
+
+/* Active timeline event */
+.timeline-event-active {
+  background: rgba(0, 255, 65, 0.12);
+  border-left-color: var(--military-accent);
+  box-shadow: inset 0 0 12px rgba(0, 255, 65, 0.15);
+}
+
+/* Timeline event dot connector */
+.timeline-event::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 18px;
+  width: 8px;
+  height: 8px;
+  background: var(--military-border);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--military-border);
+}
+
+.timeline-event-active::before {
+  background: var(--military-accent);
+  box-shadow: 0 0 12px var(--military-accent);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0.7;
+  }
+}
+
+/* Timeline event time */
+.timeline-event-time {
+  font-family: var(--military-font-primary);
+  font-size: 11px;
+  color: var(--military-accent);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+/* Timeline event title */
+.timeline-event-title {
+  font-family: var(--military-font-primary);
+  font-size: 13px;
+  color: var(--military-text);
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+/* Timeline event type indicators */
+.timeline-event-type {
+  display: inline-block;
+  padding: 2px 8px;
+  font-family: var(--military-font-primary);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-radius: 0;
+  margin-top: 4px;
+}
+
+.timeline-event-type-movement {
+  background: rgba(0, 255, 100, 0.3);
+  color: #00ff64;
+  border: 1px solid #00ff64;
+}
+
+.timeline-event-type-strike {
+  background: rgba(255, 68, 68, 0.3);
+  color: #ff8888;
+  border: 1px solid #ff8888;
+}
+
+.timeline-event-type-support {
+  background: rgba(0, 170, 255, 0.3);
+  color: #00aaff;
+  border: 1px solid #00aaff;
+}
+
+.timeline-event-type-abort {
+  background: rgba(255, 170, 0, 0.3);
+  color: var(--military-warning);
+  border: 1px solid var(--military-warning);
+}
+
+/* Timeline connector line */
+.timeline-connector {
+  position: absolute;
+  left: -6px;
+  top: 30px;
+  width: 2px;
+  height: 20px;
+  background: linear-gradient(to bottom, var(--military-border), transparent);
+}
+
+/* ========================================
+   6. ENHANCED STATUS PANEL STYLES
+   ======================================== */
+
+/* Status metric card */
+.status-metric-card {
+  background: var(--military-primary);
+  border: 2px solid var(--military-border);
+  border-radius: 0;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 0 16px rgba(0, 255, 65, 0.2), inset 0 0 8px rgba(0, 255, 65, 0.05);
+  transition: all 0.3s ease;
+}
+
+.status-metric-card:hover {
+  box-shadow: 0 0 24px rgba(0, 255, 65, 0.4), inset 0 0 12px rgba(0, 255, 65, 0.1);
+}
+
+/* Metric label */
+.status-metric-label {
+  font-family: var(--military-font-primary);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--military-accent);
+  margin-bottom: 8px;
+}
+
+/* Metric value */
+.status-metric-value {
+  font-family: var(--military-font-primary);
+  font-size: 24px;
+  color: var(--military-text);
+  font-weight: bold;
+  text-shadow: 0 0 10px var(--military-text);
+  margin-bottom: 12px;
+}
+
+/* Metric unit */
+.status-metric-unit {
+  font-size: 14px;
+  color: rgba(0, 255, 65, 0.6);
+  margin-left: 4px;
+}
+
+/* Sparkline container for mini bar charts */
+.sparkline-container {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 40px;
+  margin-bottom: 12px;
+}
+
+.sparkline-bar {
+  flex: 1;
+  background: linear-gradient(to top, var(--military-accent), var(--military-text));
+  border-radius: 1px;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 8px rgba(0, 255, 65, 0.4);
+  min-height: 2px;
+}
+
+.sparkline-bar:hover {
+  box-shadow: 0 0 12px rgba(0, 255, 65, 0.7);
+}
+
+/* Animated status bar */
+.status-bar-animated {
+  width: 100%;
+  height: 24px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--military-border);
+  border-radius: 0;
+  overflow: hidden;
+  position: relative;
+  margin-top: 8px;
+}
+
+.status-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--military-text), var(--military-accent));
+  width: 0%;
+  transition: width 0.5s ease;
+  box-shadow: inset 0 0 8px rgba(0, 255, 65, 0.5), 0 0 12px rgba(0, 255, 65, 0.4);
+  position: relative;
+}
+
+.status-bar-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Status bar percentage text */
+.status-bar-percentage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--military-font-primary);
+  font-size: 12px;
+  color: var(--military-background);
+  font-weight: bold;
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+  z-index: 2;
+}
+
+/* Threshold warning state */
+.status-threshold-warning {
+  --color-threshold: var(--military-warning);
+  border-color: var(--military-warning);
+  box-shadow: 0 0 16px rgba(255, 170, 0, 0.3), inset 0 0 8px rgba(255, 170, 0, 0.05);
+}
+
+.status-threshold-warning .status-metric-value {
+  color: var(--military-warning);
+  text-shadow: 0 0 10px var(--military-warning);
+}
+
+.status-threshold-warning .status-bar-fill {
+  background: linear-gradient(90deg, var(--military-warning), #ffdd77);
+}
+
+/* Threshold critical state with pulsing */
+.status-threshold-critical {
+  --color-threshold: var(--military-error);
+  border-color: var(--military-error);
+  animation: criticalThreshold 1.5s ease-in-out infinite;
+}
+
+@keyframes criticalThreshold {
+  0%, 100% {
+    box-shadow: 0 0 16px rgba(255, 68, 68, 0.3), inset 0 0 8px rgba(255, 68, 68, 0.05);
+    border-color: var(--military-error);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(255, 68, 68, 0.6), inset 0 0 12px rgba(255, 68, 68, 0.15);
+    border-color: #ff7777;
+  }
+}
+
+.status-threshold-critical .status-metric-value {
+  color: var(--military-error);
+  text-shadow: 0 0 10px var(--military-error);
+  animation: criticalPulseText 1.5s ease-in-out infinite;
+}
+
+@keyframes criticalPulseText {
+  0%, 100% {
+    text-shadow: 0 0 10px var(--military-error);
+  }
+  50% {
+    text-shadow: 0 0 16px var(--military-error);
+  }
+}
+
+.status-threshold-critical .status-bar-fill {
+  background: linear-gradient(90deg, var(--military-error), #ff7777);
+}
+
+/* ========================================
+   7. BRIEFING TEMPLATE STYLES
+   ======================================== */
+
+/* Main briefing container */
+.briefing-template {
+  background: var(--military-background);
+  color: var(--military-text);
+  font-family: var(--military-font-secondary);
+  padding: 40px;
+  line-height: 1.8;
+  position: relative;
+  border: 3px solid var(--military-border);
+  box-shadow: 0 0 30px rgba(0, 255, 65, 0.2);
+}
+
+/* Classification stamp corners */
+.briefing-classification-stamp {
+  position: absolute;
+  font-family: var(--military-font-primary);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--military-error);
+  font-weight: bold;
+  border: 2px solid var(--military-error);
+  padding: 4px 8px;
+  transform: rotate(-45deg);
+}
+
+.briefing-classification-stamp.top-left {
+  top: 10px;
+  left: 10px;
+}
+
+.briefing-classification-stamp.top-right {
+  top: 10px;
+  right: 10px;
+}
+
+.briefing-classification-stamp.bottom-left {
+  bottom: 10px;
+  left: 10px;
+}
+
+.briefing-classification-stamp.bottom-right {
+  bottom: 10px;
+  right: 10px;
+}
+
+/* Briefing header block */
+.briefing-header-block {
+  border-bottom: 2px solid var(--military-border);
+  padding-bottom: 16px;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.briefing-header-classification {
+  font-family: var(--military-font-primary);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--military-error);
+  margin-bottom: 8px;
+}
+
+.briefing-header-title {
+  font-family: var(--military-font-primary);
+  font-size: 18px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  text-shadow: 0 0 12px var(--military-text);
+}
+
+.briefing-dtg {
+  font-family: var(--military-font-primary);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--military-accent);
+}
+
+/* Briefing sections */
+.briefing-section {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.3);
+}
+
+.briefing-section:last-child {
+  border-bottom: none;
+}
+
+/* Section labels (SITUATION, MISSION, etc.) */
+.briefing-label {
+  font-family: var(--military-font-primary);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--military-accent);
+  font-weight: bold;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--military-border);
+}
+
+/* Briefing content text */
+.briefing-content {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--military-text);
+  margin-bottom: 12px;
+}
+
+/* Briefing lists */
+.briefing-list {
+  margin-left: 20px;
+  margin-bottom: 12px;
+}
+
+.briefing-list li {
+  margin-bottom: 8px;
+  list-style: none;
+  position: relative;
+  padding-left: 16px;
+}
+
+.briefing-list li::before {
+  content: '▶';
+  position: absolute;
+  left: 0;
+  color: var(--military-accent);
+}
+
+/* Briefing table */
+.briefing-table {
+  width: 100%;
+  margin: 16px 0;
+  border-collapse: collapse;
+}
+
+.briefing-table th {
+  background: rgba(0, 255, 65, 0.1);
+  border: 1px solid var(--military-border);
+  padding: 8px 12px;
+  text-align: left;
+  font-family: var(--military-font-primary);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--military-text);
+}
+
+.briefing-table td {
+  border: 1px solid rgba(0, 255, 65, 0.3);
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--military-text);
+}
+
+.briefing-table tr:hover {
+  background: rgba(0, 255, 65, 0.05);
+}
+
+/* ========================================
+   8. MICRO-GLITCH ANIMATIONS
+   ======================================== */
+
+/* Micro-glitch class */
+.military-micro-glitch {
+  animation: microGlitch 0.3s ease-in-out;
+  animation-delay: var(--glitch-delay, 0s);
+}
+
+.military-micro-glitch.trigger-random {
+  animation: microGlitch 0.3s ease-in-out infinite;
+  animation-delay: var(--glitch-delay, 0s);
+}
+
+/* Data flicker on elements */
+.military-data-flicker {
+  animation: dataFlicker 0.4s ease-in-out;
+  animation-delay: var(--flicker-delay, 0s);
+}
+
+.military-data-flicker.continuous {
+  animation: dataFlicker 4s ease-in-out infinite;
+  animation-delay: var(--flicker-delay, 0s);
+}
+
+/* RGB shift effect */
+.military-rgb-shift {
+  animation: rgbShift 0.6s ease-out;
+}
+
+/* ========================================
+   9. KEYBOARD SHORTCUT INDICATORS
+   ======================================== */
+
+/* Keyboard shortcut container */
+.kbd-shortcut {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 4px 8px;
+  background: rgba(0, 255, 65, 0.1);
+  border: 1px solid var(--military-border);
+  border-radius: 2px;
+  font-family: var(--military-font-primary);
+  font-size: 12px;
+}
+
+/* Individual key */
+.kbd-key {
+  padding: 4px 8px;
+  background: var(--military-primary);
+  border: 2px solid var(--military-border);
+  border-radius: 2px;
+  color: var(--military-text);
+  font-family: var(--military-font-primary);
+  font-size: 11px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  min-width: 28px;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(0, 255, 65, 0.2);
+  transition: all 0.1s ease;
+}
+
+.kbd-key:active {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(0, 255, 65, 0.4);
+  transform: translateY(1px);
+}
+
+/* Clickable keyboard shortcuts */
+.kbd-clickable {
+  cursor: pointer;
+  pointer-events: auto;
+  transition: all 0.2s ease;
+  user-select: none;
+  position: relative;
+}
+
+.kbd-clickable:hover {
+  background: rgba(0, 255, 65, 0.25);
+  box-shadow: 0 0 12px rgba(0, 255, 65, 0.4);
+  transform: translateY(-1px);
+}
+
+.kbd-clickable:hover .kbd-key {
+  background: var(--military-secondary);
+  box-shadow: 0 0 8px rgba(0, 255, 65, 0.5), 0 2px 4px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(0, 255, 65, 0.3);
+}
+
+.kbd-clickable:active {
+  transform: translateY(1px);
+  background: rgba(0, 255, 65, 0.15);
+}
+
+.kbd-clickable:active .kbd-key {
+  transform: translateY(1px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(0, 255, 65, 0.4);
+}
+
+/* ===== ACTIVE STATE for toggleable buttons ===== */
+.kbd-clickable.kbd-active {
+  background: rgba(0, 255, 65, 0.35);
+  border-color: var(--military-success);
+  box-shadow: 0 0 16px rgba(0, 255, 65, 0.6), 0 0 32px rgba(0, 255, 65, 0.2);
+}
+
+.kbd-clickable.kbd-active .kbd-key {
+  background: rgba(0, 255, 65, 0.3);
+  border-color: var(--military-success);
+  color: #ffffff;
+  box-shadow: 0 0 8px rgba(0, 255, 65, 0.5), 0 2px 4px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(0, 255, 65, 0.4);
+}
+
+.kbd-clickable.kbd-active .kbd-state-label {
+  color: var(--military-success);
+}
+
+/* State label (ON/OFF) appended to shortcut text */
+.kbd-state-label {
+  font-size: 9px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  margin-left: 4px;
+  padding: 1px 5px;
+  border-radius: 2px;
+  text-transform: uppercase;
+  transition: all 0.2s ease;
+}
+
+.kbd-state-label.state-on {
+  color: var(--military-success);
+  background: rgba(0, 255, 136, 0.15);
+  border: 1px solid rgba(0, 255, 136, 0.4);
+  text-shadow: 0 0 6px rgba(0, 255, 136, 0.6);
+}
+
+.kbd-state-label.state-off {
+  color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Pulse animation for newly activated features */
+@keyframes featureActivated {
+  0% {
+    box-shadow: 0 0 16px rgba(0, 255, 65, 0.6), 0 0 32px rgba(0, 255, 65, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(0, 255, 65, 0.9), 0 0 48px rgba(0, 255, 65, 0.4);
+  }
+  100% {
+    box-shadow: 0 0 16px rgba(0, 255, 65, 0.6), 0 0 32px rgba(0, 255, 65, 0.2);
+  }
+}
+
+.kbd-clickable.kbd-just-activated {
+  animation: featureActivated 0.6s ease-out;
+}
+
+/* ===== FEATURE STATUS STRIP ===== */
+.feature-status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 6px 16px;
+  background: rgba(0, 0, 0, 0.6);
+  border-bottom: 1px solid rgba(0, 255, 65, 0.2);
+  font-family: var(--military-font-primary);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  flex-wrap: wrap;
+}
+
+.feature-status-strip-label {
+  color: var(--military-accent);
+  font-weight: bold;
+  margin-right: 4px;
+}
+
+.feature-status-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+  cursor: pointer;
+  user-select: none;
+}
+
+.feature-status-item:hover {
+  background: rgba(0, 255, 65, 0.15);
+  border-color: rgba(0, 255, 65, 0.3);
+  color: var(--military-text);
+  transform: scale(1.05);
+}
+
+.feature-status-item:active {
+  transform: scale(0.95);
+}
+
+.feature-status-item.feature-on {
+  color: var(--military-success);
+  background: rgba(0, 255, 136, 0.1);
+  border-color: rgba(0, 255, 136, 0.3);
+  text-shadow: 0 0 4px rgba(0, 255, 136, 0.5);
+}
+
+.feature-status-item.feature-on:hover {
+  background: rgba(0, 255, 136, 0.2);
+  border-color: rgba(0, 255, 136, 0.5);
+  box-shadow: 0 0 8px rgba(0, 255, 136, 0.3);
+}
+
+.feature-status-item.feature-off {
+  color: rgba(255, 255, 255, 0.25);
+  background: transparent;
+  border-color: transparent;
+}
+
+.feature-status-item.feature-off:hover {
+  color: rgba(255, 255, 255, 0.6);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.feature-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  transition: all 0.3s ease;
+}
+
+.feature-on .feature-status-dot {
+  background: var(--military-success);
+  box-shadow: 0 0 6px var(--military-success), 0 0 12px rgba(0, 255, 136, 0.4);
+}
+
+.feature-off .feature-status-dot {
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: none;
+}
+
+/* ===== COMPACT FOOTER ===== */
+.military-footer-compact {
+  padding: 4px 20px !important;
+}
+
+.military-footer-compact .military-system-info {
+  gap: 8px;
+  font-size: 10px;
+}
+
+.kbd-compact {
+  padding: 2px 6px !important;
+  font-size: 9px !important;
+  gap: 2px !important;
+  border: 1px solid rgba(0, 255, 65, 0.2);
+  background: rgba(0, 255, 65, 0.05);
+}
+
+.kbd-compact:hover {
+  background: rgba(0, 255, 65, 0.2);
+  border-color: rgba(0, 255, 65, 0.5);
+  box-shadow: 0 0 8px rgba(0, 255, 65, 0.3);
+}
+
+/* Separator between keys */
+.kbd-separator {
+  color: rgba(0, 255, 65, 0.5);
+  margin: 0 2px;
+}
+
+/* ========================================
+   10. RESPONSIVE ENHANCEMENTS
+   ======================================== */
+
+/* Tablet and smaller devices */
+@media (max-width: 1024px) {
+  .mission-timeline {
+    position: static;
+    width: 100%;
+    max-height: none;
+    margin-top: 20px;
+    border-bottom: 2px solid var(--military-border);
+  }
+
+  .status-metric-card {
+    margin-bottom: 8px;
+  }
+
+  .command-palette {
+    width: 95%;
+    max-width: 500px;
+  }
+
+  /* Reduce scanline intensity on mobile for performance */
+  @media (prefers-reduced-motion: reduce) {
+    body.crt-mode::before {
+      animation: none;
+    }
+
+    .military-notification-critical,
+    .status-threshold-critical {
+      animation: none;
+      border-color: var(--military-error);
+      box-shadow: 0 0 16px rgba(255, 68, 68, 0.3), inset 0 0 8px rgba(255, 68, 68, 0.05);
+    }
+  }
+}
+
+/* Small mobile devices */
+@media (max-width: 600px) {
+  .briefing-template {
+    padding: 20px;
+  }
+
+  .briefing-classification-stamp {
+    font-size: 8px;
+    padding: 2px 4px;
+  }
+
+  .military-notification-stack {
+    left: 10px;
+    right: 10px;
+    max-width: none;
+    width: auto;
+  }
+
+  .military-notification-toast {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .command-palette-overlay {
+    padding-top: 40px;
+  }
+
+  .command-palette {
+    width: 98%;
+    max-height: 60vh;
+  }
+
+  .status-metric-card {
+    padding: 12px;
+  }
+
+  .status-metric-value {
+    font-size: 20px;
+  }
+
+  .briefing-table {
+    font-size: 11px;
+  }
+
+  .briefing-table th,
+  .briefing-table td {
+    padding: 6px 8px;
+  }
+
+  /* Disable some animations on mobile for better performance */
+  @media (prefers-reduced-motion: no-preference) {
+    .military-text {
+      animation: phosphorGlow 4s ease-in-out infinite;
+    }
+  }
+}
+
+/* Ultra-small screens */
+@media (max-width: 400px) {
+  .briefing-template {
+    padding: 16px;
+    font-size: 12px;
+  }
+
+  .command-palette-key {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+
+  .status-metric-label {
+    font-size: 10px;
+  }
+
+  .status-metric-value {
+    font-size: 18px;
+  }
+
+  .sparkline-container {
+    height: 30px;
+  }
+
+  .timeline-event {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}
+
+/* Accessibility: Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  body.crt-mode::before,
+  .crt-screen::before {
+    animation: none;
+  }
+
+  .military-text,
+  .phosphor-glow {
+    animation: none;
+  }
+
+  .military-notification-toast,
+  .military-notification-critical {
+    animation: none;
+  }
+
+  .command-palette,
+  .command-palette-overlay {
+    animation: none;
+  }
+
+  .timeline-event-active::before {
+    animation: none;
+  }
+
+  .status-bar-fill::after {
+    animation: none;
+  }
+
+  .status-threshold-warning .status-bar-fill,
+  .status-threshold-critical .status-bar-fill {
+    animation: none;
+  }
+
+  .status-threshold-critical {
+    animation: none;
+  }
+
+  .status-threshold-critical .status-metric-value {
+    animation: none;
+  }
+
+  .military-micro-glitch,
+  .military-data-flicker,
+  .military-rgb-shift {
+    animation: none;
+  }
+}
+
+/* Dark mode and high contrast overrides */
+@media (prefers-color-scheme: dark) {
+  /* Already dark themed, but can enhance for dark mode preference */
+  .military-text {
+    text-shadow:
+      0 0 4px var(--military-text),
+      0 0 8px var(--military-text),
+      0 0 16px var(--military-text),
+      0 0 24px rgba(0, 255, 65, 0.6);
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --scanline-intensity: 0.25;
+    --glow-intensity: 1;
+  }
+
+  .military-text {
+    text-shadow:
+      0 0 6px var(--military-text),
+      0 0 12px var(--military-text),
+      0 0 18px var(--military-text),
+      0 0 32px rgba(0, 255, 65, 0.8);
+  }
+
+  .status-threshold-critical,
+  .military-notification-critical {
+    border-width: 3px;
+  }
+}
+
+/* ========================================
+   UTILITY CLASSES
+   ======================================== */
+
+/* Text glow utilities */
+.glow-green {
+  text-shadow: 0 0 8px var(--military-text), 0 0 16px var(--military-text);
+}
+
+.glow-accent {
+  text-shadow: 0 0 8px var(--military-accent), 0 0 16px var(--military-accent);
+}
+
+.glow-warning {
+  text-shadow: 0 0 8px var(--military-warning), 0 0 16px var(--military-warning);
+}
+
+.glow-error {
+  text-shadow: 0 0 8px var(--military-error), 0 0 16px var(--military-error);
+}
+
+/* Border glow utilities */
+.border-glow {
+  box-shadow: 0 0 20px rgba(0, 255, 65, 0.5), inset 0 0 10px rgba(0, 255, 65, 0.1);
+}
+
+.border-glow-accent {
+  box-shadow: 0 0 20px rgba(255, 107, 53, 0.5), inset 0 0 10px rgba(255, 107, 53, 0.1);
+}
+
+.border-glow-warning {
+  box-shadow: 0 0 20px rgba(255, 170, 0, 0.5), inset 0 0 10px rgba(255, 170, 0, 0.1);
+}
+
+.border-glow-error {
+  box-shadow: 0 0 20px rgba(255, 68, 68, 0.5), inset 0 0 10px rgba(255, 68, 68, 0.1);
+}
+
+/* Opacity utilities for CRT effect */
+.scanline-overlay {
+  position: relative;
+  overflow: hidden;
+}
+
+.scanline-overlay::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.1),
+    rgba(0, 0, 0, 0.1) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Screen pulse effect */
+.screen-pulse {
+  animation: screenPulse 2s ease-in-out infinite;
+}
+
+@keyframes screenPulse {
+  0%, 100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.05);
+  }
+}
+
+/* Floating text effect */
+.float-text {
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* Fade in animation */
+.fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+
+/* Fade out animation */
+.fade-out {
+  animation: fadeOut 0.5s ease-out;
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* ========================================
+   ANIMATION STYLE SELECTOR
+   ======================================== */
+
+.military-select {
+  background: var(--military-background, #0a0f0a);
+  color: var(--military-text, #00ff41);
+  border: 1px solid rgba(0, 255, 65, 0.3);
+  padding: 8px 12px;
+  font-family: var(--military-font-primary, 'Orbitron', monospace);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2300ff41' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px;
+  transition: all 0.3s ease;
+}
+
+.military-select:hover {
+  border-color: rgba(0, 255, 65, 0.6);
+  box-shadow: 0 0 8px rgba(0, 255, 65, 0.2);
+}
+
+.military-select:focus {
+  outline: none;
+  border-color: var(--military-text, #00ff41);
+  box-shadow: 0 0 12px rgba(0, 255, 65, 0.3);
+}
+
+.military-select option {
+  background: #0a0f0a;
+  color: #00ff41;
+  padding: 8px;
+}
+
+.military-style-preview {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-left: 2px solid rgba(0, 255, 65, 0.3);
+  background: rgba(0, 255, 65, 0.03);
+}
+
+.military-style-preview-text {
+  font-family: var(--military-font-secondary, 'Rajdhani', sans-serif);
+  font-size: 11px;
+  color: rgba(0, 255, 65, 0.6);
+  letter-spacing: 0.5px;
+  line-height: 1.4;
+  transition: color 0.3s ease;
+}
+
+/* End of military-enhancements.css */

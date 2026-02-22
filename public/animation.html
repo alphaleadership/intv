@@ -1,20 +1,39 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Animation</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="military-theme.css">
-    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/showdown/1.9.1/showdown.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MISSION BRIEFING - ROUTING</title>
+    <script>
+        /**
+         * Animation Router
+         * Reads the "style" query parameter and redirects to the correct animation page.
+         * - style=classic  -> animation-classic.html
+         * - style=mw2      -> animation-mw2.html  (default)
+         */
+        (function() {
+            const params = new URLSearchParams(window.location.search);
+            const style = (params.get('style') || 'mw2').toLowerCase();
+
+            // Build the target URL, forwarding all other query params
+            let targetPage;
+            if (style === 'classic') {
+                targetPage = 'animation-classic.html';
+            } else {
+                targetPage = 'animation-mw2.html';
+            }
+
+            // Remove the "style" param before forwarding
+            params.delete('style');
+            const remaining = params.toString();
+            const target = targetPage + (remaining ? '?' + remaining : '');
+
+            // Redirect immediately
+            window.location.replace(target);
+        })();
+    </script>
 </head>
-<body class="military-theme animation-page">
-    <div id="intro-overlay"><pre id="intro-text"></pre></div>
-    <div id="mapid"></div>
-    <div id="output"></div>
-    <div id="author-display"></div>
-    <audio id="audio" autoplay></audio>
-    <script src="military-components.js"></script>
-    <script src="animation.js"></script>
+<body style="background:#000;">
+    <!-- This page immediately redirects to the chosen animation style -->
 </body>
 </html>

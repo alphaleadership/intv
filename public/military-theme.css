@@ -2672,6 +2672,9 @@ y Glitch Effects */
   padding: 10px 30px;
   font-family: var(--military-font-mono);
   font-size: 0.75rem;
+  position: relative;
+  z-index: 1000;
+  flex-shrink: 0;
 }
 
 .military-system-info {
@@ -2680,6 +2683,7 @@ y Glitch Effects */
   align-items: center;
   gap: 15px;
   color: var(--military-text);
+  flex-wrap: wrap;
 }
 
 .military-separator {

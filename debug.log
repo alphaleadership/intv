@@ -1,0 +1,6 @@
+[2026-02-22T22:41:23.365Z] 🔧 Debug logging started
+[2026-02-22T22:41:23.372Z] ✅ Event loop should be active. PID: 18952
+[2026-02-22T22:41:23.374Z] ✅ Server listening at http://localhost:80
+[2026-02-22T22:41:23.375Z] ✅ Server is keeping process alive: false
+[2026-02-22T22:43:39.098Z] 🛑 Received SIGINT
+[2026-02-22T22:43:39.101Z] 🛑 Process exiting with code: 1

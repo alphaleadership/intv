@@ -1,0 +1,790 @@
+/* ============================================================
+   MILITARY BRIEFING ANIMATION - CoD MW2 STYLE
+   Cinematic mission briefing CSS
+   ============================================================ */
+
+/* ===== RESET & BASE ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --br-bg: #0a0c0e;
+    --br-text: #e0e6ed;
+    --br-accent: #4fc3f7;
+    --br-accent2: #ff6b35;
+    --br-green: #00e676;
+    --br-red: #ff1744;
+    --br-yellow: #ffd740;
+    --br-dim: rgba(255, 255, 255, 0.3);
+    --br-panel-bg: rgba(10, 14, 20, 0.92);
+    --br-border: rgba(79, 195, 247, 0.3);
+    --br-font-display: 'Orbitron', sans-serif;
+    --br-font-body: 'Rajdhani', sans-serif;
+    --br-font-mono: 'Share Tech Mono', 'Courier New', monospace;
+}
+
+body {
+    background: var(--br-bg);
+    color: var(--br-text);
+    font-family: var(--br-font-body);
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+}
+
+/* ===== SCANLINES OVERLAY ===== */
+.scanlines {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.15) 2px,
+        rgba(0, 0, 0, 0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 100;
+}
+
+.scanlines-subtle {
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(0, 0, 0, 0.06) 3px,
+        rgba(0, 0, 0, 0.06) 6px
+    );
+}
+
+/* ===== PHASE SYSTEM ===== */
+.phase {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: none;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    z-index: 1;
+}
+
+.phase.active {
+    display: flex;
+    opacity: 1;
+    z-index: 10;
+}
+
+.phase.fade-in {
+    animation: phaseFadeIn 0.8s ease-out forwards;
+}
+
+.phase.fade-out {
+    animation: phaseFadeOut 0.6s ease-in forwards;
+}
+
+@keyframes phaseFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes phaseFadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+/* ===== PHASE 0: BLACK ===== */
+#phase-black {
+    background: #000;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ===== PHASE 1: INTRO ===== */
+#phase-intro {
+    background: var(--br-bg);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+/* Classification bar */
+.intro-classification {
+    position: absolute;
+    top: 30px;
+    width: 100%;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: all 0.8s ease;
+}
+
+.intro-classification.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.classification-text {
+    font-family: var(--br-font-mono);
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: var(--br-red);
+    padding: 8px 24px;
+    border: 1px solid var(--br-red);
+    background: rgba(255, 23, 68, 0.08);
+}
+
+/* Mission block */
+.intro-mission-block {
+    text-align: center;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.intro-mission-block.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.mission-label {
+    font-family: var(--br-font-mono);
+    font-size: 13px;
+    letter-spacing: 6px;
+    color: var(--br-accent);
+    margin-bottom: 16px;
+    opacity: 0.7;
+}
+
+.mission-codename {
+    font-family: var(--br-font-display);
+    font-size: clamp(36px, 6vw, 72px);
+    font-weight: 800;
+    letter-spacing: 8px;
+    color: #fff;
+    text-shadow:
+        0 0 20px rgba(79, 195, 247, 0.5),
+        0 0 60px rgba(79, 195, 247, 0.2);
+    margin-bottom: 20px;
+    position: relative;
+}
+
+/* Glitch effect */
+.mission-codename.glitch-active {
+    animation: glitch 0.5s ease;
+}
+
+@keyframes glitch {
+    0% { transform: translate(0); text-shadow: 0 0 20px rgba(79, 195, 247, 0.5); }
+    10% { transform: translate(-3px, 2px); text-shadow: -3px 0 #ff1744, 3px 0 #4fc3f7; }
+    20% { transform: translate(3px, -2px); text-shadow: 3px 0 #ff1744, -3px 0 #4fc3f7; }
+    30% { transform: translate(-2px, -1px); text-shadow: -2px 0 #ff1744, 2px 0 #4fc3f7; }
+    40% { transform: translate(2px, 1px); }
+    50% { transform: translate(-1px, 2px); text-shadow: -1px 0 #ff1744, 1px 0 #4fc3f7; }
+    60% { transform: translate(1px, -1px); }
+    70% { transform: translate(0); text-shadow: 0 0 20px rgba(79, 195, 247, 0.5); }
+    100% { transform: translate(0); text-shadow: 0 0 20px rgba(79, 195, 247, 0.5), 0 0 60px rgba(79, 195, 247, 0.2); }
+}
+
+.mission-subtitle {
+    font-family: var(--br-font-body);
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: 3px;
+    color: var(--br-dim);
+    margin-bottom: 12px;
+}
+
+.mission-dtg {
+    font-family: var(--br-font-mono);
+    font-size: 14px;
+    color: var(--br-accent);
+    letter-spacing: 2px;
+    opacity: 0.8;
+}
+
+/* Bottom bar */
+.intro-bottom-bar {
+    position: absolute;
+    bottom: 30px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 60px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.6s ease;
+}
+
+.intro-bottom-bar.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.bar-label {
+    font-family: var(--br-font-mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--br-dim);
+    margin-right: 8px;
+}
+
+.bar-value {
+    font-family: var(--br-font-mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--br-text);
+}
+
+.bar-value-active {
+    color: var(--br-green);
+}
+
+.bar-value-critical {
+    color: var(--br-red);
+    animation: blink 1.5s ease-in-out infinite;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+/* ===== PHASE 2: MAP ===== */
+#phase-map {
+    background: #000;
+    position: relative;
+}
+
+#phase-map #mapid {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+/* Corner brackets */
+.corner-bracket {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    z-index: 50;
+    opacity: 0.6;
+}
+
+.corner-bracket.top-left {
+    top: 20px;
+    left: 20px;
+    border-top: 2px solid var(--br-accent);
+    border-left: 2px solid var(--br-accent);
+}
+
+.corner-bracket.top-right {
+    top: 20px;
+    right: 20px;
+    border-top: 2px solid var(--br-accent);
+    border-right: 2px solid var(--br-accent);
+}
+
+.corner-bracket.bottom-left {
+    bottom: 20px;
+    left: 20px;
+    border-bottom: 2px solid var(--br-accent);
+    border-left: 2px solid var(--br-accent);
+}
+
+.corner-bracket.bottom-right {
+    bottom: 20px;
+    right: 20px;
+    border-bottom: 2px solid var(--br-accent);
+    border-right: 2px solid var(--br-accent);
+}
+
+/* Crosshair */
+.crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80px;
+    height: 80px;
+    z-index: 50;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.crosshair.visible {
+    opacity: 0.6;
+}
+
+.crosshair-h {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--br-accent), transparent 30%, transparent 70%, var(--br-accent));
+}
+
+.crosshair-v {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 1px;
+    height: 100%;
+    background: linear-gradient(180deg, var(--br-accent), transparent 30%, transparent 70%, var(--br-accent));
+}
+
+.crosshair-dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    background: var(--br-accent);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 10px var(--br-accent);
+}
+
+/* Map HUD Top */
+.map-hud-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 30px;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.7) 0%, transparent 100%);
+    z-index: 50;
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: all 0.6s ease;
+}
+
+.map-hud-top.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.map-hud-bottom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 30px;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.7) 0%, transparent 100%);
+    z-index: 50;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.6s ease;
+}
+
+.map-hud-bottom.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.hud-label {
+    font-family: var(--br-font-mono);
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--br-accent);
+    display: block;
+    margin-bottom: 2px;
+}
+
+.hud-coords,
+.hud-zoom,
+.hud-time,
+.hud-mgrs,
+.hud-alt,
+.hud-value {
+    font-family: var(--br-font-mono);
+    font-size: 13px;
+    color: var(--br-text);
+    letter-spacing: 1px;
+}
+
+.hud-time {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--br-accent);
+    text-shadow: 0 0 10px rgba(79, 195, 247, 0.4);
+}
+
+/* Tactical marker */
+.tactical-marker {
+    background: transparent;
+    border: none;
+}
+
+.marker-pulse {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    transform: translate(-50%, -50%);
+    border: 2px solid var(--br-red);
+    border-radius: 50%;
+    animation: markerPulse 2s ease-out infinite;
+}
+
+@keyframes markerPulse {
+    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+}
+
+.marker-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    background: var(--br-red);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 12px var(--br-red), 0 0 24px rgba(255, 23, 68, 0.4);
+}
+
+/* ===== PHASE 3: BRIEFING ===== */
+#phase-briefing {
+    background: var(--br-bg);
+    position: relative;
+}
+
+.map-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: 100%;
+    z-index: 1;
+}
+
+/* Briefing panel */
+.briefing-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 50%;
+    height: 100%;
+    background: var(--br-panel-bg);
+    border-left: 1px solid var(--br-border);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.briefing-panel.visible {
+    transform: translateX(0);
+}
+
+.briefing-panel-header {
+    padding: 24px 30px 16px;
+    border-bottom: 1px solid var(--br-border);
+    flex-shrink: 0;
+}
+
+.briefing-panel-classification {
+    font-family: var(--br-font-mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--br-red);
+    margin-bottom: 8px;
+}
+
+.briefing-panel-title {
+    font-family: var(--br-font-display);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: var(--br-accent);
+    margin-bottom: 12px;
+}
+
+.briefing-panel-line {
+    width: 60px;
+    height: 2px;
+    background: var(--br-accent);
+    box-shadow: 0 0 10px var(--br-accent);
+}
+
+/* Briefing content */
+.briefing-panel-content {
+    flex: 1;
+    padding: 24px 30px;
+    overflow-y: auto;
+    font-family: var(--br-font-body);
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--br-text);
+    scrollbar-width: thin;
+    scrollbar-color: var(--br-accent) transparent;
+}
+
+.briefing-panel-content::-webkit-scrollbar {
+    width: 4px;
+}
+
+.briefing-panel-content::-webkit-scrollbar-thumb {
+    background: var(--br-accent);
+    border-radius: 2px;
+}
+
+.briefing-panel-content h1,
+.briefing-panel-content h2,
+.briefing-panel-content h3 {
+    font-family: var(--br-font-display);
+    color: var(--br-accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin: 20px 0 12px;
+    font-size: 16px;
+}
+
+.briefing-panel-content h1 { font-size: 20px; }
+
+.briefing-panel-content p {
+    margin-bottom: 14px;
+}
+
+.briefing-panel-content strong {
+    color: var(--br-green);
+}
+
+.briefing-panel-content em {
+    color: var(--br-yellow);
+    font-style: normal;
+}
+
+.briefing-panel-content ul,
+.briefing-panel-content ol {
+    margin-left: 16px;
+    margin-bottom: 14px;
+}
+
+.briefing-panel-content li {
+    margin-bottom: 6px;
+    position: relative;
+}
+
+.briefing-panel-content li::marker {
+    color: var(--br-accent);
+}
+
+/* Briefing footer */
+.briefing-panel-footer {
+    padding: 16px 30px;
+    border-top: 1px solid var(--br-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.briefing-panel-footer.visible {
+    opacity: 1;
+}
+
+.briefing-author,
+.briefing-timestamp {
+    font-family: var(--br-font-mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--br-dim);
+}
+
+/* Mini HUD on the left (over map) */
+.mini-hud-left {
+    position: absolute;
+    bottom: 30px;
+    left: 20px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: all 0.6s ease;
+}
+
+.mini-hud-left.visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.mini-hud-item {
+    display: flex;
+    flex-direction: column;
+    padding: 6px 12px;
+    background: rgba(0, 0, 0, 0.6);
+    border-left: 2px solid var(--br-accent);
+    backdrop-filter: blur(4px);
+}
+
+/* ===== PHASE 4: END CARD ===== */
+#phase-end {
+    background: var(--br-bg);
+    align-items: center;
+    justify-content: center;
+}
+
+.end-card {
+    text-align: center;
+    opacity: 0;
+    transform: scale(0.95);
+    transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.end-card.visible {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.end-classification {
+    font-family: var(--br-font-mono);
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--br-red);
+    margin-bottom: 40px;
+    opacity: 0.7;
+}
+
+.end-mission-complete {
+    font-family: var(--br-font-display);
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 700;
+    letter-spacing: 6px;
+    color: #fff;
+    text-shadow:
+        0 0 20px rgba(79, 195, 247, 0.4),
+        0 0 60px rgba(79, 195, 247, 0.15);
+    margin-bottom: 24px;
+}
+
+.end-line {
+    width: 80px;
+    height: 2px;
+    background: var(--br-accent);
+    margin: 0 auto 32px;
+    box-shadow: 0 0 10px var(--br-accent);
+}
+
+.end-details {
+    margin-bottom: 40px;
+}
+
+.end-detail-row {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 8px;
+    font-family: var(--br-font-mono);
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.end-label {
+    color: var(--br-accent);
+    min-width: 100px;
+    text-align: right;
+}
+
+.end-value {
+    color: var(--br-text);
+    min-width: 200px;
+    text-align: left;
+}
+
+.end-footer {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    font-family: var(--br-font-mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--br-dim);
+}
+
+/* ===== MAP GRID OVERLAY (subtle) ===== */
+.map-grid-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+    pointer-events: none;
+    background:
+        linear-gradient(rgba(79, 195, 247, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79, 195, 247, 0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+}
+
+/* ===== LEAFLET OVERRIDES ===== */
+.leaflet-container {
+    background: #000 !important;
+}
+
+.leaflet-tile {
+    filter: saturate(0.7) brightness(0.8) contrast(1.1);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .briefing-panel {
+        width: 100%;
+    }
+
+    .map-background {
+        width: 100%;
+        height: 40%;
+    }
+
+    .briefing-panel {
+        top: 40%;
+        height: 60%;
+    }
+
+    .intro-bottom-bar {
+        padding: 0 20px;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .end-detail-row {
+        flex-direction: column;
+        gap: 4px;
+        align-items: center;
+    }
+
+    .end-label,
+    .end-value {
+        text-align: center;
+        min-width: auto;
+    }
+}

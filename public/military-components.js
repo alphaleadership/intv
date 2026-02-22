@@ -1917,21 +1917,38 @@ class MilitaryAudio {
 
 // Initialize military system when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
+    // Detect if we are on the animation page or the main index page
+    const isAnimationPage = window.location.pathname.includes('animation') ||
+                            document.querySelector('.animation-container') !== null;
+
     // Create global military system instance with standard naming convention
     window.militarySystem = new MilitarySystem();
+
+    // IMPORTANT: Disable the full-screen HUD overlay on the index page
+    // The HUD (TIME DATA, POSITION DATA, classification banners, status bar)
+    // is designed for the animation/video page. On the index page, it overlaps
+    // with the main 3-column layout making the UI unusable.
+    if (!isAnimationPage) {
+        window.militarySystem.config.hud.enabled = false;
+        window.militarySystem.config.hud.showCoordinates = false;
+        window.militarySystem.config.hud.showTime = false;
+        window.militarySystem.config.hud.showClassification = false;
+        window.militarySystem.config.hud.showStatusBar = false;
+    }
+
     window.MilitaryUtils = MilitaryUtils;
     window.MilitaryHUD = MilitaryHUD;
     window.MilitaryScanSystem = new MilitaryScanSystem();
     window.MilitaryProgressSystem = new MilitaryProgressSystem();
     window.MilitaryGlitchSystem = new MilitaryGlitchSystem();
     window.MilitaryAudio = new MilitaryAudio();
-    
+
     // Attach sub-systems to the main system
     window.militarySystem.scan = window.MilitaryScanSystem;
     window.militarySystem.progress = window.MilitaryProgressSystem;
     window.militarySystem.glitch = window.MilitaryGlitchSystem;
     window.militarySystem.audio = window.MilitaryAudio;
-    
+
     // Initialize the systems
     window.militarySystem.init();
     window.MilitaryScanSystem.init();

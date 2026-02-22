@@ -77,7 +77,8 @@ document.addEventListener('DOMContentLoaded', () => {
         
         const encodedText = encodeURIComponent(text);
         const encodedAuthor = encodeURIComponent(author);
-        let url = `animation.html?text=${encodedText}&author=${encodedAuthor}`;
+        const selectedStyle = document.getElementById('style-select')?.value || 'mw2';
+        let url = `animation.html?text=${encodedText}&author=${encodedAuthor}&style=${selectedStyle}`;
         if (lat) url += `&lat=${lat}`;
         if (lon) url += `&lon=${lon}`;
         if (zoom) url += `&zoom=${zoom}`;
@@ -114,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const response = await fetch('/generate-video', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, author, lat, lon, zoom }),
+          body: JSON.stringify({ text, author, lat, lon, zoom, style: document.getElementById('style-select')?.value || 'mw2' }),
         });
 
         if (response.ok) {
